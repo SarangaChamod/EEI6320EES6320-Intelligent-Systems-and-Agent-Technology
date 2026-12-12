@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ResQ Command | Disaster Response Dashboard</title>
+<style>
+:root{
+  --bg:#0b1220;--panel:#111c2e;--panel2:#152238;--line:#26364d;
+  --text:#e8eef7;--muted:#91a2b8;--cyan:#43c6d9;--blue:#4c8dff;
+  --red:#ff6474;--orange:#ffad5c;--yellow:#e8ca65;--green:#4ed0a0;
+  --shadow:0 18px 45px rgba(0,0,0,.22)
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:246px;background:#0e1929;border-right:1px solid var(--line);padding:23px 16px;display:flex;flex-direction:column;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:11px;padding:0 10px 27px}
+.brand-mark{width:37px;height:37px;border-radius:12px;background:linear-gradient(135deg,#39c8d8,#3477ff);display:grid;place-items:center;font-size:20px;font-weight:800;color:#071321}
+.brand strong{display:block;font-size:16px;letter-spacing:.2px}.brand small{color:var(--muted);font-size:11px}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:#71849c;padding:14px 12px 8px;font-weight:700}
+.nav button{width:100%;border:0;background:transparent;color:#9fb0c5;text-align:left;padding:11px 12px;border-radius:9px;margin:2px 0;display:flex;align-items:center;gap:12px;font-size:13px}
+.nav button.active,.nav button:hover{background:#1b2d45;color:#fff}
+.nav .ico{width:19px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:17px 10px 0;color:var(--muted);font-size:11px}
+.live-dot{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:7px;box-shadow:0 0 0 4px rgba(78,208,160,.1)}
+.main{flex:1;min-width:0;padding:27px 32px 40px;max-width:1600px;margin:0 auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:27px;gap:15px}
+.eyebrow{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}
+h1{font-size:25px;margin:4px 0 0;letter-spacing:-.6px}
+.sub{color:var(--muted);margin-top:4px;font-size:12px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.date-chip,.user-chip{border:1px solid var(--line);background:var(--panel);padding:9px 12px;border-radius:9px;color:#b7c5d7;font-size:12px}
+.user-chip{display:flex;align-items:center;gap:8px}
+.avatar{width:25px;height:25px;border-radius:8px;background:#29476b;display:grid;place-items:center;color:#bcefff;font-weight:700}
+.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700;font-size:12px;transition:.15s}
+.btn-primary{background:var(--cyan);color:#061521}.btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn-quiet{background:#1c2c42;color:#dce7f4;border:1px solid #2c405a}
+.btn-quiet:hover{background:#263b57}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:17px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.stat{padding:16px 17px;position:relative;overflow:hidden}
+.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.stat-icon{width:30px;height:30px;border-radius:9px;background:#1c3048;display:grid;place-items:center;font-size:15px}
+.stat-value{font-size:27px;font-weight:750;letter-spacing:-1px;margin:9px 0 2px}
+.stat-note{font-size:10px;color:var(--muted)}.stat-note b{color:var(--green)}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.9fr);gap:16px;margin-bottom:16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line);gap:10px}
+.card-head h2{font-size:13px;margin:0;font-weight:700}.card-head p{font-size:10px;color:var(--muted);margin:3px 0 0}
+.card-body{padding:16px 18px}
+.map-panel{height:260px;position:relative;overflow:hidden;background:#101f32;border-radius:0 0 12px 12px}
+.map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(92,128,159,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(92,128,159,.09) 1px,transparent 1px);background-size:35px 35px}
+.river{position:absolute;width:130%;height:95px;left:-12%;top:83px;border-radius:50%;border:22px solid rgba(45,139,190,.17);transform:rotate(-17deg)}
+.road{position:absolute;height:2px;background:#53657b;opacity:.55;transform-origin:left}.road.r1{width:85%;left:7%;top:45%;transform:rotate(18deg)}.road.r2{width:70%;left:17%;top:75%;transform:rotate(-28deg)}.road.r3{width:65%;left:31%;top:15%;transform:rotate(56deg)}
+.map-label{position:absolute;color:#8297ae;font-size:9px;letter-spacing:1px}
+.marker{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px}
+.pin{width:13px;height:13px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 5px rgba(255,100,116,.17);background:var(--red)}
+.pin.high{background:var(--orange);box-shadow:0 0 0 5px rgba(255,173,92,.15)}
+.pin.medium{background:var(--yellow);box-shadow:0 0 0 5px rgba(232,202,101,.15)}
+.marker span{font-size:10px;color:#dce7f4;background:#17283d;border:1px solid #30465f;padding:3px 6px;border-radius:5px;white-space:nowrap}
+.map-legend{position:absolute;bottom:12px;left:14px;display:flex;gap:12px;background:rgba(10,20,34,.88);border:1px solid #30445c;border-radius:7px;padding:7px 10px;font-size:9px;color:#aab9ca}
+.legend-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.incident-list{display:flex;flex-direction:column;gap:10px}
+.incident{display:flex;align-items:center;gap:10px;padding:10px;background:#142238;border:1px solid #263b54;border-radius:9px}
+.severity-bar{width:3px;height:35px;border-radius:4px;background:var(--red)}
+.severity-bar.high{background:var(--orange)}.severity-bar.medium{background:var(--yellow)}
+.incident-info{flex:1;min-width:0}.incident-info strong{display:block;font-size:11px}.incident-info small{color:var(--muted);font-size:9px}
+.badge{font-size:9px;font-weight:800;padding:4px 7px;border-radius:5px;white-space:nowrap}
+.critical{background:rgba(255,100,116,.14);color:#ff8290}.high{background:rgba(255,173,92,.14);color:#ffc080}.medium{background:rgba(232,202,101,.14);color:#ecd77f}.low{background:rgba(78,208,160,.13);color:#70dfb5}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:580px}
+th{text-align:left;color:#8295ac;font-size:9px;text-transform:uppercase;letter-spacing:1px;font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid #22334a;font-size:11px;color:#cbd6e4}
+tr:last-child td{border-bottom:0}
+td strong{color:#edf3fb;font-size:11px}.muted{color:var(--muted)}
+.agent-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.agent{padding:14px;background:#142238;border:1px solid #283d56;border-radius:9px}
+.agent-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.agent-icon{width:29px;height:29px;background:#203a56;border-radius:8px;display:grid;place-items:center}
+.agent h3{font-size:11px;margin:0 0 3px}.agent p{font-size:9px;color:var(--muted);margin:0}
+.agent-status{font-size:9px;color:var(--green)}
+.activity{display:flex;flex-direction:column;gap:11px}
+.activity-row{display:flex;gap:10px;font-size:10px;color:#c3d0df}
+.activity-bullet{width:7px;height:7px;border-radius:50%;background:var(--cyan);margin-top:4px;flex-shrink:0}
+.activity-row small{display:block;color:var(--muted);font-size:9px;margin-top:2px}
+
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(3,9,18,.78);backdrop-filter:blur(5px);z-index:20;padding:24px;overflow-y:auto;align-items:center;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal{width:min(900px,100%);max-height:calc(100vh - 48px);overflow-y:auto;background:#0e1929;border:1px solid #344a64;border-radius:14px;box-shadow:0 25px 80px rgba(0,0,0,.55);padding:22px}
+.modal-heading{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:17px}
+.modal-heading h2{font-size:20px;margin:4px 0 0}
+.modal-heading .sub{margin:4px 0 0}
+.modal-close{width:32px;height:32px;border-radius:8px;border:1px solid #30435b;background:#17263a;color:#dce7f4;font-size:22px;line-height:1}
+.modal .grid{grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr)}
+@media(max-width:700px){.modal-backdrop{padding:10px}.modal{padding:15px;max-height:calc(100vh - 20px)}.modal .grid{grid-template-columns:1fr}}
+
+.page{display:none}.page.active{display:block}
+.section-title{margin:0 0 15px;font-size:17px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}
+label{font-size:10px;color:#9fb0c5;font-weight:700}
+input,select,textarea{background:#0e1929;border:1px solid #30435b;border-radius:7px;padding:10px;color:var(--text);outline:none;width:100%;font-size:11px}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
+textarea{min-height:90px;resize:vertical}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+.empty-hint{font-size:11px;color:var(--muted);padding:20px;text-align:center}
+.log-line{padding:10px 12px;border-bottom:1px solid #26374d;font-size:10px;color:#b8c7d8}
+.log-line:last-child{border:0}.log-time{color:#71869f;margin-right:9px}.log-agent{color:var(--cyan);font-weight:700;margin-right:7px}
+.toast{position:fixed;right:24px;bottom:24px;background:#1d354d;border:1px solid #3d607e;color:#eaf5ff;padding:12px 16px;border-radius:9px;box-shadow:var(--shadow);font-size:12px;display:none;z-index:5}
+.footer-note{font-size:9px;color:#647991;text-align:right;margin-top:14px}
+@media(max-width:1050px){.sidebar{width:210px}.main{padding:22px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:700px){.sidebar{width:62px;padding:16px 8px}.brand{padding:0 4px 22px}.brand-mark{width:40px;flex-shrink:0}.brand-text,.nav-label,.nav button .nav-text,.sidebar-bottom{display:none}.nav button{justify-content:center;padding:12px 4px}.nav .ico{font-size:18px}.main{padding:18px 13px}.topbar{align-items:flex-start;flex-direction:column}.top-actions{width:100%;flex-wrap:wrap}.stats{gap:9px}.stat{padding:12px}.stat-value{font-size:23px}.agent-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+
+/* Clean light theme */
+:root{
+ --bg:#f5f7fb;--panel:#ffffff;--panel2:#f8fafc;--line:#e3e8ef;
+ --text:#172334;--muted:#718096;--cyan:#087f8c;--blue:#2563eb;
+ --red:#dc4c5b;--orange:#d97706;--yellow:#b58a13;--green:#16845b;
+ --shadow:0 4px 18px rgba(25,42,70,.06)
+}
+body{background:var(--bg);color:var(--text)}
+.sidebar{background:#fff;border-right:1px solid var(--line)}
+.nav-label{color:#8a96a8}
+.nav button{color:#59677a}
+.nav button.active,.nav button:hover{background:#eaf3f5;color:#075e68}
+.sidebar-bottom{border-color:var(--line);color:#718096}
+.eyebrow{color:#087f8c}
+.date-chip,.user-chip{border-color:var(--line);background:#fff;color:#526174}
+.avatar{background:#e3f1f3;color:#087f8c}
+.btn-primary{background:#087f8c;color:#fff}
+.btn-primary:hover{background:#066b75}
+.btn-quiet{background:#f1f5f9;color:#435166;border:1px solid #dce3eb}
+.btn-quiet:hover{background:#e7edf4}
+.card{background:#fff;border-color:var(--line);box-shadow:var(--shadow)}
+.stat-icon{background:#eef4f7;color:#526174}
+.map-panel{background:#eaf1f4}
+.map-grid{background-image:linear-gradient(rgba(91,119,143,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(91,119,143,.10) 1px,transparent 1px)}
+.river{border-color:rgba(45,139,190,.20)}
+.road{background:#9aa9b8}
+.map-label{color:#65778a}
+.marker span{color:#34465b;background:#fff;border-color:#d9e1e9}
+.map-legend{background:rgba(255,255,255,.94);border-color:#dce4eb;color:#526174}
+.incident{background:#f8fafc;border-color:#e5eaf0}
+.badge.critical{background:#fff0f1;color:#c33d4c}.badge.high{background:#fff4e8;color:#b96808}
+.badge.medium{background:#fff9e6;color:#94700a}.badge.low{background:#eaf8f1;color:#16734f}
+th{color:#738196;border-color:var(--line)}
+td{color:#526174;border-color:#edf0f4}td strong{color:#243247}
+.agent{background:#f8fafc;border-color:#e5eaf0}
+.agent-icon{background:#eaf1f5}
+.activity-row{color:#526174}
+.modal-backdrop{background:rgba(25,39,58,.42)}
+.modal{background:#fff;border-color:#dce4ec;box-shadow:0 25px 80px rgba(25,42,70,.20)}
+.modal-close{border-color:#dce4ec;background:#f4f7fa;color:#435166}
+label{color:#58677a}
+input,select,textarea{background:#fff!important;border-color:#d6dee8;color:#243247}
+input:focus,select:focus,textarea:focus{border-color:#087f8c}
+.log-line{border-color:#edf0f4;color:#526174}
+.log-time{color:#8995a5}.log-agent{color:#087f8c}
+.toast{background:#fff;border-color:#dce4ec;color:#243247}
+.footer-note{color:#8995a5}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="nav">
+      <button class="active" data-page="overview"><span class="ico">▦</span><span class="nav-text">Overview</span></button>
+      <button data-page="incidents"><span class="ico">⌖</span><span class="nav-text">Incidents</span></button>
+      <button data-page="resources"><span class="ico">♧</span><span class="nav-text">Resources</span></button>
+      <button data-page="agents"><span class="ico">⬡</span><span class="nav-text">AI Agents</span></button>
+    </nav>
+    
+    <nav class="nav"></nav>
+    <div class="sidebar-bottom"><span class="live-dot"></span>All systems operational<br><br>Prototype v0.1 · Sample data</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">Emergency operations center</div><h1 id="page-title">Situation Overview</h1><div class="sub" id="page-subtitle">Monitor incidents, assess risk and coordinate response resources.</div></div>
+      <div class="top-actions"><button class="btn btn-primary" onclick="openIncidentModal()">＋ New report</button></div>
+    </header>
+
+    <section class="page active" id="overview">
+      <div class="stats">
+        <div class="card stat"><div class="stat-top"><span>Active incidents</span><span class="stat-icon">⌖</span></div><div class="stat-value" id="stat-incidents">08</div><div class="stat-note"><b>+2</b> reported today</div></div>
+        <div class="card stat"><div class="stat-top"><span>People affected</span><span class="stat-icon">♙</span></div><div class="stat-value" id="stat-people">2,450</div><div class="stat-note">Across all reported locations</div></div>
+        <div class="card stat"><div class="stat-top"><span>Response teams deployed</span><span class="stat-icon">♧</span></div><div class="stat-value" id="stat-teams">12 / 18</div><div class="stat-note">6 teams currently available</div></div>
+        <div class="card stat"><div class="stat-top"><span>Critical priority</span><span class="stat-icon">⚠</span></div><div class="stat-value" id="stat-critical">02</div><div class="stat-note">Requires immediate response</div></div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="card-head"><div><h2>Incident Situation Map</h2><p>Illustrative locations · simulated environment</p></div><span class="badge high">LIVE SIMULATION</span></div>
+          <div class="map-panel"><div class="map-grid"></div><div class="river"></div><div class="road r1"></div><div class="road r2"></div><div class="road r3"></div>
+            <div class="map-label" style="left:9%;top:17%">NORTH ZONE</div><div class="map-label" style="left:67%;top:23%">EAST ZONE</div><div class="map-label" style="left:16%;top:81%">WEST ZONE</div><div class="map-label" style="left:70%;top:78%">SOUTH ZONE</div>
+            <div class="marker" style="left:25%;top:37%"><i class="pin"></i><span>Ragama</span></div>
+            <div class="marker" style="left:61%;top:32%"><i class="pin high"></i><span>Gampaha</span></div>
+            <div class="marker" style="left:43%;top:68%"><i class="pin"></i><span>Kelaniya</span></div>
+            <div class="marker" style="left:77%;top:61%"><i class="pin medium"></i><span>Ja-Ela</span></div>
+            <div class="map-legend"><span><i class="legend-dot" style="background:var(--red)"></i>Critical</span><span><i class="legend-dot" style="background:var(--orange)"></i>High</span><span><i class="legend-dot" style="background:var(--yellow)"></i>Medium</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Priority Incidents</h2><p>Ranked by Agent 2 risk assessment</p></div><button class="btn btn-quiet" onclick="showPage('incidents')">View all</button></div>
+          <div class="card-body"><div class="incident-list" id="priority-list"></div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-head"><div><h2>Resource Deployment</h2><p>Current allocation across active incidents</p></div><button class="btn btn-quiet" onclick="showPage('resources')">Manage resources</button></div>
+        <div class="card-body"><div class="table-wrap"><table><thead><tr><th>Resource</th><th>Total</th><th>Deployed</th><th>Available</th><th>Status</th></tr></thead><tbody id="resource-summary"></tbody></table></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h2>Multi-Agent System Status</h2><p>Cooperation between monitoring, assessment and allocation agents</p></div><span class="badge low">3 AGENTS READY</span></div>
+        <div class="card-body"><div class="agent-grid" id="agent-cards"></div></div>
+      </div>
+    </section>
+
+    <section class="page" id="incidents">
+      <h2 class="section-title">Reported Incidents</h2>
+      <div class="card"><div class="card-head"><div><h2>Incident Register</h2><p>All known emergency reports and their assessed priority</p></div><button class="btn btn-primary" onclick="openIncidentModal()">＋ Add incident</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Incident ID</th><th>Location</th><th>Disaster</th><th>Affected</th><th>Risk score</th><th>Priority</th><th>Status</th></tr></thead><tbody id="incident-table"></tbody></table></div></div>
+    </section>
+
+
+    <section class="page" id="resources">
+      <h2 class="section-title">Rescue Resource Management</h2>
+      <div class="card"><div class="card-head"><div><h2>Available Response Resources</h2><p>Sample resource inventory for the simulation</p></div><button class="btn btn-primary" onclick="allocateResources()">Run allocation agent</button></div><div class="table-wrap"><table><thead><tr><th>Resource type</th><th>Total units</th><th>Deployed</th><th>Available</th><th>Current assignments</th></tr></thead><tbody id="resource-table"></tbody></table></div></div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><div><h2>Regional Backup Resources</h2><p>Find additional teams from nearby districts when local resources are insufficient.</p></div><span class="badge medium">SIMULATED NETWORK</span></div>
+        <div class="card-body">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+            <select id="backup-incident" style="background:#0e1a2b;color:var(--text);border:1px solid var(--line);padding:10px;border-radius:8px;min-width:190px"></select>
+            <select id="backup-type" style="background:#0e1a2b;color:var(--text);border:1px solid var(--line);padding:10px;border-radius:8px;min-width:160px">
+              <option value="Rescue teams">Rescue teams</option><option value="Ambulances">Ambulances</option><option value="Rescue boats">Rescue boats</option><option value="Medical units">Medical units</option>
+            </select>
+            <input id="backup-needed" type="number" min="1" value="3" style="width:90px;background:#0e1a2b;color:var(--text);border:1px solid var(--line);padding:10px;border-radius:8px" aria-label="Number of units needed">
+            <button class="btn btn-primary" onclick="findBackupResources()">Find backup</button>
+          </div>
+          <div id="backup-results" class="empty-hint">Select an incident and resource type to search other districts.</div>
+          <div style="margin-top:16px"><h3 style="font-size:11px;margin:0 0 8px">Backup requests</h3><div class="table-wrap"><table><thead><tr><th>Incident</th><th>Sending district</th><th>Resource</th><th>Units</th><th>Status</th></tr></thead><tbody id="backup-requests"><tr><td colspan="5" class="muted">No backup requests yet.</td></tr></tbody></table></div></div>
+          <p style="font-size:10px;color:var(--muted);margin:12px 0 0">District availability is sample data for the academic demo, not live emergency-service information.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px"><div class="card-head"><div><h2>Recommended Deployment Plan</h2><p>Generated by Agent 3 based on incident priority and resource availability</p></div></div><div class="card-body" id="allocation-plan"><div class="empty-hint">Run the allocation agent to generate a deployment recommendation.</div></div></div>
+    </section>
+
+    <section class="page" id="agents">
+      <h2 class="section-title">Multi-Agent Coordination</h2>
+      <div class="agent-grid" id="agent-detail-cards"></div>
+      <div class="card" style="margin-top:16px"><div class="card-head"><div><h2>Agent Communication Flow</h2><p>Structured messages passed between agents</p></div><span class="badge low">MESSAGE PASSING</span></div><div id="agent-flow"><div class="log-line"><span class="log-agent">SYSTEM</span>Waiting for a disaster report to begin coordination.</div></div></div>
+    </section>
+
+
+    <div class="modal-backdrop" id="incident-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="if(event.target===this)closeIncidentModal()">
+      <div class="modal">
+        <div class="modal-heading">
+          <div><div class="eyebrow">Incident management</div><h2 id="modal-title">Add New Incident</h2><p class="sub">Submit a disaster report for multi-agent assessment.</p></div>
+          <button class="modal-close" type="button" aria-label="Close dialog" onclick="closeIncidentModal()">×</button>
+        </div>
+        <div class="card"><div class="card-head"><div><h2>New Disaster Report</h2><p>Enter field information for AI-assisted assessment</p></div><span class="badge high">INPUT</span></div>
+          <div class="card-body"><form id="report-form"><div class="form-grid">
+            <div class="field"><label for="location">Affected location *</label><input id="location" required placeholder="e.g. Ragama, Gampaha"></div>
+            <div class="field"><label for="disaster">Disaster type *</label><select id="disaster" required><option value="Flood">Flood</option><option value="Landslide">Landslide</option><option value="Storm">Storm</option><option value="Other">Other</option></select></div>
+            <div class="field"><label for="people">Estimated people affected *</label><input id="people" type="number" min="1" required placeholder="e.g. 350"></div>
+            <div class="field"><label for="severity">Reported severity *</label><select id="severity"><option value="Critical">Critical</option><option value="High" selected>High</option><option value="Medium">Medium</option><option value="Low">Low</option></select></div>
+            <div class="field"><label for="medical">Urgent medical cases</label><input id="medical" type="number" min="0" value="0"></div>
+            <div class="field"><label for="vulnerable">Vulnerable people (children / elderly)</label><input id="vulnerable" type="number" min="0" value="0"></div>
+            <div class="field full"><label for="details">Situation description *</label><textarea id="details" required placeholder="Describe water level, blocked roads, trapped people, urgent needs..."></textarea></div>
+          </div><div class="form-actions"><button type="reset" class="btn btn-quiet">Clear</button><button type="submit" class="btn btn-primary">Run agent assessment →</button></div></form></div>
+        </div>
+        <div class="card"><div class="card-head"><div><h2>Processing Workflow</h2><p>What happens after submission</p></div></div><div class="card-body"><div class="activity">
+          <div class="activity-row"><i class="activity-bullet"></i><div><b>01 · Monitoring Agent</b><small>Extracts structured disaster details from the report.</small></div></div>
+          <div class="activity-row"><i class="activity-bullet"></i><div><b>02 · Risk Assessment Agent</b><small>Calculates a risk score and assigns priority.</small></div></div>
+          <div class="activity-row"><i class="activity-bullet"></i><div><b>03 · Resource Allocation Agent</b><small>Recommends rescue teams and equipment based on priority.</small></div></div>
+          <div class="activity-row"><i class="activity-bullet"></i><div><b>04 · Response Plan</b><small>Displays the coordinated recommendation for the operator.</small></div></div>
+        </div><div style="margin-top:18px;padding:12px;background:#142238;border-radius:8px;color:var(--muted);font-size:10px">Prototype note: This demo uses simulated agent logic and sample data. It does not contact emergency services.</div></div></div>
+      </div>
+      </div>
+    </div>
+
+    <section class="page" id="activity">
+      <h2 class="section-title">System Activity Logs</h2>
+      <div class="card"><div class="card-head"><div><h2>Processing and Coordination Events</h2><p>Chronological record of agent actions in this browser session</p></div><button class="btn btn-quiet" onclick="clearLogs()">Clear logs</button></div><div id="full-logs"><div class="log-line"><span class="log-agent">SYSTEM</span>Prototype initialized. Sample data loaded.</div></div></div>
+    </section>
+    <div class="footer-note">RESQ COMMAND · UNIVERSITY PROJECT PROTOTYPE · SAMPLE DATA ONLY</div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const incidents = [
+ {id:"INC-001",location:"Ragama",type:"Flood",people:850,score:94,priority:"Critical",status:"Response active",medical:18,vulnerable:120},
+ {id:"INC-002",location:"Kelaniya",type:"Flood",people:620,score:89,priority:"Critical",status:"Awaiting support",medical:12,vulnerable:95},
+ {id:"INC-003",location:"Gampaha",type:"Landslide",people:410,score:78,priority:"High",status:"Team assigned",medical:6,vulnerable:70},
+ {id:"INC-004",location:"Ja-Ela",type:"Flood",people:280,score:63,priority:"High",status:"Monitoring",medical:3,vulnerable:40},
+ {id:"INC-005",location:"Wattala",type:"Storm",people:190,score:48,priority:"Medium",status:"Monitoring",medical:1,vulnerable:22}
+];
+const resources=[
+ {name:"Rescue teams",total:18,deployed:12,assignments:"Ragama, Kelaniya, Gampaha"},
+ {name:"Ambulances",total:10,deployed:6,assignments:"Ragama, Kelaniya"},
+ {name:"Rescue boats",total:12,deployed:8,assignments:"Ragama, Kelaniya, Ja-Ela"},
+ {name:"Medical units",total:8,deployed:3,assignments:"Ragama, Gampaha"}
+];
+const regionalResources=[
+ {district:"Colombo",teams:5,ambulances:3,boats:2,medical:2},
+ {district:"Gampaha",teams:3,ambulances:2,boats:4,medical:1},
+ {district:"Kalutara",teams:4,ambulances:2,boats:3,medical:2},
+ {district:"Kegalle",teams:3,ambulances:1,boats:1,medical:1},
+ {district:"Ratnapura",teams:2,ambulances:1,boats:1,medical:1}
+];
+let backupRequests=[];
+const agents=[
+ {name:"Disaster Monitoring Agent",role:"Report understanding & data extraction",icon:"⌕",method:"Gemini API (planned)",task:"Extracts disaster type, location, affected population and urgent needs."},
+ {name:"Risk Assessment Agent",role:"Risk scoring & prioritization",icon:"◈",method:"Python rule-based engine",task:"Scores incidents using severity, affected people, medical needs and vulnerability."},
+ {name:"Resource Allocation Agent",role:"Planning & resource distribution",icon:"♧",method:"Python allocation algorithm",task:"Assigns available teams and equipment to the highest-priority incidents."}
+];
+let logs=[{agent:"SYSTEM",message:"Prototype initialized. Sample disaster data loaded.",time:"Now"}];
+function addLog(agent,message){const d=new Date();logs.unshift({agent,message,time:d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})});renderLogs()}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.style.display="block";setTimeout(()=>el.style.display="none",3000)}
+
+function openIncidentModal(){const m=document.getElementById("incident-modal");m.classList.add("open");document.body.style.overflow="hidden";setTimeout(()=>document.getElementById("location").focus(),80)}
+function closeIncidentModal(){const m=document.getElementById("incident-modal");m.classList.remove("open");document.body.style.overflow="";document.getElementById("result-card").style.display="none"}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeIncidentModal()});
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));const titles={overview:["Situation Overview","Monitor incidents, assess risk and coordinate response resources."],incidents:["Incident Register","Review reported disasters and their assessed priority."],resources:["Resource Management","Review available rescue resources and recommended deployment."],agents:["AI Agent Coordination","Inspect the roles and communication of the three agents."],activity:["Activity Logs","Review the actions performed during this simulation."]};document.getElementById("page-title").textContent=titles[id][0];document.getElementById("page-subtitle").textContent=titles[id][1];}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+function renderPriority(){document.getElementById("priority-list").innerHTML=incidents.slice().sort((a,b)=>b.score-a.score).slice(0,4).map(i=>`<div class="incident"><div class="severity-bar ${i.priority.toLowerCase()}"></div><div class="incident-info"><strong>${i.location} · ${i.type}</strong><small>${i.people.toLocaleString()} people affected · Risk ${i.score}/100</small></div><span class="badge ${i.priority.toLowerCase()}">${i.priority}</span></div>`).join("")}
+function renderIncidents(){document.getElementById("incident-table").innerHTML=incidents.map(i=>`<tr><td><strong>${i.id}</strong></td><td>${i.location}</td><td>${i.type}</td><td>${i.people.toLocaleString()}</td><td><strong>${i.score}/100</strong></td><td><span class="badge ${i.priority.toLowerCase()}">${i.priority}</span></td><td class="muted">${i.status}</td></tr>`).join("")}
+function renderResources(){const rows=resources.map(r=>`<tr><td><strong>${r.name}</strong></td><td>${r.total}</td><td>${r.deployed}</td><td>${r.total-r.deployed}</td><td class="muted">${r.assignments}</td></tr>`).join("");document.getElementById("resource-table").innerHTML=rows;document.getElementById("resource-summary").innerHTML=resources.map(r=>`<tr><td><strong>${r.name}</strong></td><td>${r.total}</td><td>${r.deployed}</td><td>${r.total-r.deployed}</td><td><span class="badge ${r.total-r.deployed>0?"low":"high"}">${r.total-r.deployed>0?"Available":"Fully deployed"}</span></td></tr>`).join("")}
+function renderBackupControls(){
+ const select=document.getElementById("backup-incident");
+ if(!select) return;
+ select.innerHTML=incidents.map(i=>`<option value="${i.id}">${i.location} · ${i.priority}</option>`).join("");
+ renderBackupRequests();
+}
+function renderBackupRequests(){
+ const body=document.getElementById("backup-requests");
+ if(!body) return;
+ body.innerHTML=backupRequests.length?backupRequests.map(r=>`<tr><td><strong>${r.incident}</strong></td><td>${r.district}</td><td>${r.type}</td><td>${r.units}</td><td><span class="badge ${r.status==="Dispatched"?"low":"medium"}">${r.status}</span></td></tr>`).join(""):`<tr><td colspan="5" class="muted">No backup requests yet.</td></tr>`;
+}
+function findBackupResources(){
+ const incident=incidents.find(i=>i.id===document.getElementById("backup-incident").value);
+ const type=document.getElementById("backup-type").value;
+ const needed=Math.max(1,Number(document.getElementById("backup-needed").value)||1);
+ const key=({ "Rescue teams":"teams","Ambulances":"ambulances","Rescue boats":"boats","Medical units":"medical"})[type];
+ const localAvailable=type==="Rescue teams"?resources[0].total-resources[0].deployed:type==="Ambulances"?resources[1].total-resources[1].deployed:type==="Rescue boats"?resources[2].total-resources[2].deployed:resources[3].total-resources[3].deployed;
+ const shortage=Math.max(0,needed-localAvailable);
+ const candidates=regionalResources.filter(d=>d.district.toLowerCase()!==incident.location.toLowerCase() && d[key]>0);
+ let remaining=shortage;
+ const picks=[];
+ candidates.forEach(d=>{if(remaining>0){const units=Math.min(remaining,d[key]);if(units>0){picks.push({district:d.district,units});remaining-=units;}}});
+ const target=document.getElementById("backup-results");
+ if(shortage===0){target.innerHTML=`<div class="agent"><b>Local resources are sufficient.</b><p style="margin:5px 0 0;color:var(--muted)">There are ${localAvailable} ${type.toLowerCase()} available locally. No backup request is needed.</p></div>`;return;}
+ if(!picks.length){target.innerHTML=`<div class="agent"><b>No backup resources found.</b><p style="margin:5px 0 0;color:var(--muted)">Try another resource type or a smaller quantity.</p></div>`;return;}
+ target.innerHTML=`<p style="font-size:11px;color:var(--muted);margin:0 0 10px">Local availability: ${localAvailable}. Shortage: ${shortage}. Agent 3 recommends:</p>`+
+ picks.map(p=>`<div class="incident" style="margin-bottom:8px"><div class="incident-info"><strong>${p.district}</strong><small>${p.units} ${type.toLowerCase()} available in sample inventory</small></div><button class="btn btn-quiet" onclick="requestBackup('${incident.id}','${incident.location}','${p.district}','${type}',${p.units})">Request ${p.units}</button></div>`).join("")+
+ (remaining>0?`<p style="font-size:10px;color:var(--orange)">Still unfilled: ${remaining} units.</p>`:"");
+ addLog("AGENT 3",`Searched regional districts for ${type} for ${incident.location}.`);
+}
+function requestBackup(id,location,district,type,units){
+ const key=({"Rescue teams":"teams","Ambulances":"ambulances","Rescue boats":"boats","Medical units":"medical"})[type];
+ const source=regionalResources.find(d=>d.district===district);
+ if(!source || source[key]<units){toast("Those sample resources are no longer available.");return;}
+ source[key]-=units;
+ backupRequests.unshift({incident:location,district,type,units,status:"Dispatched"});
+ renderBackupRequests();
+ document.getElementById("backup-results").innerHTML=`<div class="agent"><b>Backup dispatched</b><p style="margin:5px 0 0;color:var(--muted)">${units} ${type.toLowerCase()} from ${district} assigned to ${location}.</p></div>`;
+ addLog("AGENT 3",`Backup request approved: ${units} ${type} dispatched from ${district} to ${location}.`);
+ toast("Backup resources dispatched in the simulation.");
+}
+function agentHTML(a){return `<div class="agent"><div class="agent-top"><div class="agent-icon">${a.icon}</div><span class="agent-status">● Ready</span></div><h3>${a.name}</h3><p>${a.role}</p><p style="margin-top:8px;color:#79cddd">${a.method}</p></div>`}
+function renderAgents(){document.getElementById("agent-cards").innerHTML=agents.map(agentHTML).join("");document.getElementById("agent-detail-cards").innerHTML=agents.map(a=>`<div class="card" style="padding:17px"><div class="agent-top"><div class="agent-icon">${a.icon}</div><span class="agent-status">● Ready</span></div><h3 style="font-size:13px;margin:8px 0 4px">${a.name}</h3><p class="muted" style="font-size:10px">${a.role}</p><p style="font-size:11px;color:#c4d1e0;margin:12px 0">${a.task}</p><span class="badge medium">${a.method}</span></div>`).join("")}
+function renderLogs(){const html=logs.map(l=>`<div class="log-line"><span class="log-time">${l.time}</span><span class="log-agent">${l.agent}</span>${l.message}</div>`).join("");document.getElementById("full-logs").innerHTML=html;document.getElementById("agent-flow").innerHTML=html}
+function assessRisk(data){let score=15;score+=({Critical:40,High:28,Medium:16,Low:5})[data.severity];score+=Math.min(18,Math.floor(data.people/100)*2);score+=Math.min(12,data.medical*2);score+=Math.min(10,Math.floor(data.vulnerable/20)*2);score=Math.min(100,score);return {score,priority:score>=80?"Critical":score>=60?"High":score>=40?"Medium":"Low"}}
+document.getElementById("report-form").addEventListener("submit",e=>{
+ e.preventDefault();
+ const data={location:document.getElementById("location").value.trim(),type:document.getElementById("disaster").value,people:Number(document.getElementById("people").value),severity:document.getElementById("severity").value,medical:Number(document.getElementById("medical").value)||0,vulnerable:Number(document.getElementById("vulnerable").value)||0,details:document.getElementById("details").value.trim()};
+ addLog("AGENT 1","Received new "+data.type.toLowerCase()+" report for "+data.location+". Extracting structured information.");
+ const risk=assessRisk(data);addLog("AGENT 1","Report parsed. "+data.people+" people affected, "+data.medical+" urgent medical cases identified.");
+ addLog("AGENT 2","Risk score calculated: "+risk.score+"/100. Priority assigned: "+risk.priority+".");
+ const id="INC-"+String(incidents.length+1).padStart(3,"0");incidents.unshift({id,location:data.location,type:data.type,people:data.people,score:risk.score,priority:risk.priority,status:"Assessment complete",medical:data.medical,vulnerable:data.vulnerable,details:data.details});
+ addLog("AGENT 2","Sent ranked incident message to Resource Allocation Agent.");
+ let plan=makeAllocation(incidents[0]);addLog("AGENT 3","Prepared recommendation: "+plan.teams+" rescue team(s), "+plan.ambulances+" ambulance(s), "+plan.boats+" boat(s) for "+data.location+".");
+ document.getElementById("result-card").style.display="block";
+ document.getElementById("result-content").innerHTML=`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><span class="badge ${risk.priority.toLowerCase()}">${risk.priority} PRIORITY</span><b>${data.location}</b><span class="muted">Incident ${id}</span><span class="muted">Risk score: ${risk.score}/100</span></div><p style="font-size:11px;color:#aebed0">Agent 1 extracted the report details. Agent 2 assessed the risk. Agent 3 generated the following resource recommendation.</p><div class="agent-grid"><div class="agent"><h3>${plan.teams} Rescue teams</h3><p>Recommended deployment</p></div><div class="agent"><h3>${plan.ambulances} Ambulances</h3><p>Recommended deployment</p></div><div class="agent"><h3>${plan.boats} Rescue boats</h3><p>Recommended deployment</p></div></div><p style="font-size:10px;color:var(--muted);margin-top:12px">This is a simulated recommendation for academic demonstration. A real deployment requires human verification.</p><button class="btn btn-quiet" style="margin-top:10px" onclick="showPage('activity')">View agent logs →</button>`;
+ renderAll();toast("Report assessed successfully by all three agents.");document.getElementById("report-form").reset();document.getElementById("result-card").scrollIntoView({behavior:"smooth"});
+});
+function makeAllocation(i){const factor=i.priority==="Critical"?1:i.priority==="High"?.75:i.priority==="Medium"?.5:.25;return {teams:Math.max(1,Math.min(4,Math.ceil(i.people/250*factor))),ambulances:Math.max(1,Math.min(3,Math.ceil(i.medical/6)||1)),boats:i.type==="Flood"?Math.max(1,Math.min(4,Math.ceil(i.people/250*factor))):0}}
+function allocateResources(){const sorted=incidents.slice().sort((a,b)=>b.score-a.score);let available={teams:6,ambulances:4,boats:4};let out=sorted.slice(0,5).map(i=>{let p=makeAllocation(i);let t=Math.min(p.teams,available.teams),a=Math.min(p.ambulances,available.ambulances),b=Math.min(p.boats,available.boats);available.teams-=t;available.ambulances-=a;available.boats-=b;return {location:i.location,priority:i.priority,teams:t,ambulances:a,boats:b}});document.getElementById("allocation-plan").innerHTML=`<p style="font-size:10px;color:var(--muted);margin-top:0">Agent 3 prioritizes higher-risk incidents first and checks the available inventory before assigning resources.</p><div class="table-wrap"><table><thead><tr><th>Location</th><th>Priority</th><th>Rescue teams</th><th>Ambulances</th><th>Boats</th></tr></thead><tbody>${out.map(p=>`<tr><td><strong>${p.location}</strong></td><td><span class="badge ${p.priority.toLowerCase()}">${p.priority}</span></td><td>${p.teams}</td><td>${p.ambulances}</td><td>${p.boats}</td></tr>`).join("")}</tbody></table></div><div style="font-size:10px;color:var(--muted);margin-top:12px">Unassigned availability after this recommendation: ${available.teams} teams · ${available.ambulances} ambulances · ${available.boats} boats.</div>`;addLog("AGENT 3","Generated resource plan for "+out.length+" incidents using priority-first allocation.");toast("Resource allocation recommendation generated.");}
+function clearLogs(){logs=[];renderLogs();toast("Activity logs cleared.");}
+function renderAll(){renderPriority();renderIncidents();renderResources();renderAgents();renderBackupControls();document.getElementById("stat-incidents").textContent=String(incidents.length).padStart(2,"0");document.getElementById("stat-people").textContent=incidents.reduce((s,i)=>s+i.people,0).toLocaleString();document.getElementById("stat-critical").textContent=String(incidents.filter(i=>i.priority==="Critical").length).padStart(2,"0")}
+renderAll();renderLogs();
+</script>
+</body>
+</html>

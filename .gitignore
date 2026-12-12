@@ -1,0 +1,25 @@
+# Python
+**/.venv/
+**/__pycache__/
+*.py[cod]
+**/.pytest_cache/
+.coverage
+**/htmlcov/
+**/test-reports/
+**/test-report*.xml
+
+# JavaScript / Next.js
+**/node_modules/
+**/.next/
+**/coverage/
+*.tsbuildinfo
+
+# Local configuration and runtime data
+**/.env
+**/.env.*
+!**/.env.example
+**/*.db
+**/*.db-*
+*.log
+*.out
+*.err

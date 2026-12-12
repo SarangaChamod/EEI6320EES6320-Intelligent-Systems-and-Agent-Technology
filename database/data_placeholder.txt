@@ -1,0 +1,1 @@
+Database files are created under the project-level data/database directory.

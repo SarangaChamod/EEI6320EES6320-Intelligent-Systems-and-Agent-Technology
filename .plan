@@ -1,0 +1,96 @@
+# Project Plan: EEI6320EES6320 Intelligent Systems and Agent Technology
+
+> Persistent project memory shared by every AI model and session.
+> **Read this file fully before starting work. Update it when anything important changes.**
+> Edit surgically. Never delete history; move old entries to `.plan-archive.md` instead.
+> Never put secrets, tokens or passwords in this file.
+
+- **Last updated:** 2026-12-12 by OpenCode
+- **Status:** Planning
+- **Current focus:** Establish initial Git commit and publish the existing project to the configured remote.
+
+---
+
+## 1. Overview & Objectives
+Existing project content is a standalone HTML prototype titled “ResQ Command | Disaster Response Dashboard”. Purpose, audience, and objectives are TBD.
+
+- Objective 1: TBD
+- Objective 2: TBD
+
+## 2. Requirements & Features
+| ID | Requirement / feature | Priority | Status | Notes |
+|---|---|---|---|---|
+| R1 | TBD | High | Planned | No requirements brief found during discovery. |
+
+## 3. Technology Stack & Architecture
+- **Languages / frameworks:** HTML, CSS, and JavaScript in a single file; framework usage not detected.
+- **Runtime / platform:** Browser; exact target platform TBD.
+- **Data storage:** TBD; current prototype appears to use sample/in-memory data.
+- **Key libraries / services:** None detected.
+- **Architecture summary:** Single-page standalone dashboard prototype in `disaster_response_demo.html`.
+- **How to run:** Open `disaster_response_demo.html` in a web browser.
+- **How to test:** TBD.
+- **How to build / deploy:** TBD.
+
+## 4. Folder Structure & Important Files
+```
+<project-root>/
+  disaster_response_demo.html  # Existing standalone dashboard prototype
+  .plan                        # Project memory and plan
+```
+| Path | Purpose |
+|---|---|
+| `.plan` | This file: project memory and plan |
+| `disaster_response_demo.html` | Disaster response dashboard prototype |
+
+## 5. Roadmap
+| Phase / milestone | Scope | Target date | Status |
+|---|---|---|---|
+| Requirements discovery | Confirm purpose, scope, stack, and constraints | TBD | Not started |
+
+## 6. Tasks
+### Ongoing
+- [ ] Recover requirements and project context, started 2026-12-11
+- [ ] Create the initial Git commit and push `main` to the configured remote, started 2026-12-12
+
+### Pending
+- [ ] Define requirements and implementation roadmap (priority High / depends on user brief)
+
+### Completed
+- [x] Inspect existing project structure and prototype, done 2026-12-11, verified by filesystem and source inspection
+- [x] Create initial `.plan` from verified facts, done 2026-12-11, verified by file creation
+
+## 7. Known Issues & Bugs
+| ID | Issue | Severity | Status | Notes / workaround |
+|---|---|---|---|---|
+| | Requirements, test strategy, and deployment target are unknown | Medium | Open | Confirm before substantive implementation. |
+
+## 8. Technical Decisions
+| Date | Decision | Reason | Alternatives considered |
+|---|---|---|---|
+| 2026-12-11 | Preserve the existing single-file HTML structure until requirements are known | Avoid inventing scope or changing the prototype prematurely | Framework migration, TBD |
+
+## 9. Discussions & Requirement Changes
+- 2026-12-11: Existing project discovered without `.plan`; no user requirements or assignment brief verified yet.
+
+## 10. Next Steps & Priorities
+1. Confirm the project purpose, required deliverable, and expected changes.
+2. Confirm preferred stack, constraints, deadline, and test expectations.
+3. Define and implement the agreed roadmap.
+
+## 11. Git & GitHub
+- **Repository URL:** No remote yet
+- **Default branch:** `main`
+- **Current working branch:** `main`
+- **Orca worktree:** no
+- **Branching / commit conventions:** TBD
+- **Push policy:** Ask before pushing (default)
+- **Last synced commit:** None; initial commit pending
+
+## 12. Related Documentation
+- `disaster_response_demo.html`: Existing standalone dashboard prototype.
+
+## 13. Session Log
+<!-- Newest first. One short entry per working session. Older entries go to .plan-archive.md -->
+- **2026-12-11, OpenCode:** Inspected project status and existing HTML prototype; created `.plan` from verified facts. | files: `.plan`, `disaster_response_demo.html` | result: project context recorded; no requirements invented | next: await project direction
+- **2026-12-12, OpenCode:** Diagnosed failed push: `main` had no commits because no files were staged. Added a root ignore policy to exclude generated files and local databases; initial commit and push pending. | files: `.gitignore`, `.plan` | result: Git setup ready for staging | next: review, commit, and push
