@@ -1,7 +1,7 @@
-import sys,json,sqlite3
+import os,sys,json,sqlite3
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(ROOT/'backend')]
-OUT=Path(__file__).resolve().parent;DB=OUT/'extra-api.db'
+OUT=Path(os.environ.get('QA_AUDIT_DIR',Path(__file__).resolve().parent));DB=OUT/'extra-api.db'
 from app.db.database import get_connection
 from app.main import create_app
 from app.core.config import Settings

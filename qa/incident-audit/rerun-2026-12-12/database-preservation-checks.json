@@ -1,0 +1,104 @@
+[
+  {
+    "id": "DB-COPY-1",
+    "description": "Upgrade/repeat original backup copy: data/database/disaster_response.db",
+    "expected": "Preserve all rows; valid FKs; persist head revision",
+    "actual": {
+      "source": "data/database/disaster_response.db",
+      "original_rows_preserved": {
+        "districts": true,
+        "incidents": true,
+        "resources": true,
+        "resource_allocations": true,
+        "backup_resource_requests": true
+      },
+      "revision": "0003_incident_counter_guards",
+      "integrity": "ok",
+      "foreign_key_check": [],
+      "status": "PASS"
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DB-COPY-2",
+    "description": "Upgrade/repeat original backup copy: backend/data/database/disaster_response.db",
+    "expected": "Preserve all rows; valid FKs; persist head revision",
+    "actual": {
+      "source": "backend/data/database/disaster_response.db",
+      "original_rows_preserved": {
+        "districts": true,
+        "incidents": true,
+        "resources": true,
+        "resource_allocations": true,
+        "backup_resource_requests": true
+      },
+      "revision": "0003_incident_counter_guards",
+      "integrity": "ok",
+      "foreign_key_check": [],
+      "status": "PASS"
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DB-COPY-3",
+    "description": "Upgrade/repeat original backup copy: backend/data/app.db",
+    "expected": "Preserve all rows; valid FKs; persist head revision",
+    "actual": {
+      "source": "backend/data/app.db",
+      "original_rows_preserved": {},
+      "revision": "0003_incident_counter_guards",
+      "integrity": "ok",
+      "foreign_key_check": [],
+      "status": "PASS"
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DB-LIVE",
+    "description": "Apply verified migration to canonical live database",
+    "expected": "Preserve all original business rows; duplicates untouched",
+    "actual": {
+      "canonical_path": "data/database/disaster_response.db",
+      "original_business_rows_preserved": {
+        "districts": true,
+        "incidents": true,
+        "resources": true,
+        "resource_allocations": true,
+        "backup_resource_requests": true
+      },
+      "row_counts": {
+        "districts": 5,
+        "incidents": 0,
+        "resources": 4,
+        "resource_allocations": 0,
+        "backup_resource_requests": 0
+      },
+      "revision": "0003_incident_counter_guards",
+      "integrity": "ok",
+      "foreign_key_check": [],
+      "duplicate_files_unchanged": {
+        "backend/data/database/disaster_response.db": true,
+        "backend/data/app.db": true
+      },
+      "status": "PASS"
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DB-RAW",
+    "description": "Raw SQLite helper FK protection",
+    "expected": "PRAGMA=1; reject invalid reference",
+    "actual": {
+      "raw_connection_fk": 1,
+      "invalid_fk_accepted_by_raw_helper": false,
+      "delete_with_backup": {
+        "code": 409,
+        "body": {
+          "detail": "Incident cannot be deleted while related records exist"
+        },
+        "incident_still_exists": true
+      }
+    },
+    "status": "PASS"
+  }
+]

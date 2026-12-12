@@ -1,0 +1,25 @@
+{
+  "canonical_path": "data/database/disaster_response.db",
+  "original_business_rows_preserved": {
+    "districts": true,
+    "incidents": true,
+    "resources": true,
+    "resource_allocations": true,
+    "backup_resource_requests": true
+  },
+  "row_counts": {
+    "districts": 5,
+    "incidents": 0,
+    "resources": 4,
+    "resource_allocations": 0,
+    "backup_resource_requests": 0
+  },
+  "revision": "0003_incident_counter_guards",
+  "integrity": "ok",
+  "foreign_key_check": [],
+  "duplicate_files_unchanged": {
+    "backend/data/database/disaster_response.db": true,
+    "backend/data/app.db": true
+  },
+  "status": "PASS"
+}

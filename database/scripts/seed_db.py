@@ -11,6 +11,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from database.config.database import DEFAULT_DATABASE_PATH, create_sqlite_engine
+from database.scripts.init_db import initialize_database
 from database.models import Base, District, Resource
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -32,9 +33,8 @@ RESOURCES = [
 
 
 def seed_database(database_path: Path = DEFAULT_DATABASE_PATH) -> None:
-    database_path.parent.mkdir(parents=True, exist_ok=True)
+    database_path = initialize_database(database_path)
     engine = create_sqlite_engine(f"sqlite:///{database_path.as_posix()}")
-    Base.metadata.create_all(engine)
     with Session(engine) as session:
         districts = {}
         for name, province in DISTRICTS:

@@ -1,0 +1,38 @@
+[
+  {
+    "source": "data/database/disaster_response.db",
+    "original_rows_preserved": {
+      "districts": true,
+      "incidents": true,
+      "resources": true,
+      "resource_allocations": true,
+      "backup_resource_requests": true
+    },
+    "revision": "0003_incident_counter_guards",
+    "integrity": "ok",
+    "foreign_key_check": [],
+    "status": "PASS"
+  },
+  {
+    "source": "backend/data/database/disaster_response.db",
+    "original_rows_preserved": {
+      "districts": true,
+      "incidents": true,
+      "resources": true,
+      "resource_allocations": true,
+      "backup_resource_requests": true
+    },
+    "revision": "0003_incident_counter_guards",
+    "integrity": "ok",
+    "foreign_key_check": [],
+    "status": "PASS"
+  },
+  {
+    "source": "backend/data/app.db",
+    "original_rows_preserved": {},
+    "revision": "0003_incident_counter_guards",
+    "integrity": "ok",
+    "foreign_key_check": [],
+    "status": "PASS"
+  }
+]

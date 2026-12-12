@@ -21,7 +21,14 @@ The foundation uses SQLite with SQLAlchemy 2.x ORM models and Alembic migrations
 - Allocation quantities and requested quantities are positive.
 - Approved backup quantity is between zero and requested quantity.
 - Requesting and providing districts must differ.
-- Timestamps use SQLAlchemy `DateTime(timezone=True)` and SQLite `CURRENT_TIMESTAMP` defaults.
+- Medical and vulnerable-person counters are nonnegative. ORM CHECK constraints
+  cover fresh metadata schemas; migration triggers enforce equivalent checks on
+  legacy tables without rebuilding parents or changing existing values.
+- Timestamps use UTC storage and SQLite `CURRENT_TIMESTAMP` defaults. SQLite may
+  return naive datetimes; the Incident API explicitly attaches UTC before every
+  serialization so browser displays remain stable after reload.
+- Both SQLAlchemy engines and the backend raw SQLite helper enable foreign keys
+  for every connection. Initialization is shared and revision-tracked with Alembic.
 
 ## ER Diagram
 

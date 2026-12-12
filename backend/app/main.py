@@ -25,6 +25,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version="0.1.0",
         lifespan=lifespan,
     )
+    application.state.database_path = active_settings.database_path
     application.add_middleware(
         CORSMiddleware,
         allow_origins=active_settings.cors_origins,

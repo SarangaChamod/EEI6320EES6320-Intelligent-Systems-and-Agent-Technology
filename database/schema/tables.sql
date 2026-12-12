@@ -16,6 +16,8 @@ CREATE TABLE incidents (
     district_id INTEGER NOT NULL REFERENCES districts(id) ON DELETE RESTRICT,
     location VARCHAR(255) NOT NULL,
     affected_population INTEGER NOT NULL CHECK (affected_population >= 0),
+    medical_needs INTEGER NOT NULL DEFAULT 0 CHECK (medical_needs >= 0),
+    vulnerable_people INTEGER NOT NULL DEFAULT 0 CHECK (vulnerable_people >= 0),
     severity VARCHAR(20) NOT NULL,
     risk_score NUMERIC(5, 2) NOT NULL CHECK (risk_score >= 0 AND risk_score <= 100),
     priority_level VARCHAR(20) NOT NULL,

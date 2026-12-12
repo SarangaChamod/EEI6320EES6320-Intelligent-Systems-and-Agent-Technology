@@ -10,15 +10,18 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from database.config.database import DEFAULT_DATABASE_PATH, create_sqlite_engine
-from database.models import Base
+from database.config.paths import DEFAULT_DATABASE_PATH, resolve_database_path
+from alembic import command
+from alembic.config import Config
 
 
 def initialize_database(database_path: Path = DEFAULT_DATABASE_PATH) -> Path:
+    database_path = resolve_database_path(database_path)
     database_path.parent.mkdir(parents=True, exist_ok=True)
-    engine = create_sqlite_engine(f"sqlite:///{database_path.as_posix()}")
-    Base.metadata.create_all(engine)
-    engine.dispose()
+    config = Config(str(PROJECT_ROOT / "database" / "alembic.ini"))
+    config.set_main_option("script_location", str(PROJECT_ROOT / "database" / "migrations"))
+    config.set_main_option("sqlalchemy.url", f"sqlite:///{database_path.as_posix()}".replace("%", "%%"))
+    command.upgrade(config, "head")
     return database_path
 
 

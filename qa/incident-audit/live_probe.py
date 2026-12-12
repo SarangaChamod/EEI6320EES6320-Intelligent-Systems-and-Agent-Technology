@@ -1,9 +1,13 @@
-import sys,json,sqlite3,time,statistics,httpx,hashlib
+import os,sys,json,sqlite3,time,statistics,httpx,hashlib
 from pathlib import Path
-OUT=Path(__file__).resolve().parent
+OUT=Path(os.environ.get('QA_AUDIT_DIR',Path(__file__).resolve().parent))
 url='http://localhost:8100/api/incidents'
 phase=sys.argv[1]
-if phase=='before':
+if phase=='api-create':
+    body=dict(title='QA API title',disaster_type='Landslide',district_id=1,location='QA API Gampaha',description='<img src=x onerror=alert(1)> '+('LONG '*300),affected_population=50,severity='Medium',medical_needs=2,vulnerable_people=3)
+    r=httpx.post(url,json=body);data={'code':r.status_code,'record':r.json()}
+    if r.status_code!=201:raise RuntimeError(r.text)
+elif phase=='before':
     b=httpx.get(url+'/2').json();b['location']='QA API Updated';b['description']='Z'*400
     r=httpx.put(url+'/2',json=b)
     with sqlite3.connect(OUT/'browser-qa.db') as c:

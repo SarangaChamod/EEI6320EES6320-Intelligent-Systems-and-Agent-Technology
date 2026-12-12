@@ -1,0 +1,44 @@
+[
+  {
+    "id": "CMD-TypeScript",
+    "description": "npm run typecheck after final build",
+    "expected": "Exit 0",
+    "actual": "tsc --noEmit exited 0",
+    "status": "PASS"
+  },
+  {
+    "id": "CMD-Build-QA",
+    "description": "Production build with QA API 8100",
+    "expected": "Exit 0; real browser serves it",
+    "actual": "Next 15.5.29 build exited 0; final focus-corrected build compiled in 4.5s; 4/4 static pages; browser tested on 3100",
+    "status": "PASS"
+  },
+  {
+    "id": "CMD-Build-normal",
+    "description": "Production build with normal API configuration",
+    "expected": "Exit 0; API base restored to 8000",
+    "actual": "Build exited 0; 4/4 static pages; no warnings; normal client contains 8000 and no 8100 reference",
+    "status": "PASS"
+  },
+  {
+    "id": "CMD-Frontend",
+    "description": "npm test after final backdrop correction",
+    "expected": "All frontend tests pass",
+    "actual": "9 passed, 3 files; duration 3.82s; backdrop opener restoration included",
+    "status": "PASS"
+  },
+  {
+    "id": "CMD-Dependencies",
+    "description": "Backend pip check",
+    "expected": "No broken requirements",
+    "actual": "No broken requirements found; httpx2 2.18.1 provides supported TestClient transport",
+    "status": "PASS"
+  },
+  {
+    "id": "CMD-Live-UI",
+    "description": "Restored normal frontend opens persistent header form read-only",
+    "expected": "Canonical five district options; cancel writes nothing",
+    "actual": "Browser on port 3000 opened named Add new incident form with Colombo/Gampaha/Kalutara/Kegalle/Ratnapura; Cancel returned to verified empty register with Add enabled",
+    "status": "PASS"
+  }
+]

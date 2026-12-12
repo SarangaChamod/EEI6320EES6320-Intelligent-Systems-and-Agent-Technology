@@ -12,6 +12,8 @@ class Incident(Base):
     __tablename__ = "incidents"
     __table_args__ = (
         CheckConstraint("affected_population >= 0", name="ck_incidents_affected_population_nonnegative"),
+        CheckConstraint("medical_needs >= 0", name="ck_incidents_medical_needs_nonnegative"),
+        CheckConstraint("vulnerable_people >= 0", name="ck_incidents_vulnerable_people_nonnegative"),
         CheckConstraint("risk_score >= 0 AND risk_score <= 100", name="ck_incidents_risk_score_range"),
     )
 
@@ -22,6 +24,8 @@ class Incident(Base):
     district_id: Mapped[int] = mapped_column(ForeignKey("districts.id", ondelete="RESTRICT"), nullable=False, index=True)
     location: Mapped[str] = mapped_column(String(255), nullable=False)
     affected_population: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    medical_needs: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    vulnerable_people: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     severity: Mapped[str] = mapped_column(String(20), nullable=False)
     risk_score: Mapped[float] = mapped_column(Numeric(5, 2), nullable=False, default=0)
     priority_level: Mapped[str] = mapped_column(String(20), nullable=False)

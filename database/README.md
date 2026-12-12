@@ -4,7 +4,7 @@ SQLite database foundation for the Intelligent Disaster Response and Emergency C
 
 ## Location
 
-The development database is created only at `data/database/disaster_response.db`. The directory is created automatically by the scripts. Tests use isolated temporary databases and never touch the development file.
+The default development database is `data/database/disaster_response.db` under the project root. Relative paths are anchored to that root, not the current working directory. The directory is created automatically by the scripts. Tests use isolated temporary databases and never touch the development file. A custom location can be supplied with `--database`; use the same path in backend `DATABASE_PATH`.
 
 ## Setup
 
@@ -40,7 +40,18 @@ alembic -c database\alembic.ini revision --autogenerate -m "describe change"
 alembic -c database\alembic.ini downgrade -1
 ```
 
-The initial revision creates tables from the shared SQLAlchemy metadata. Future revisions should be reviewed before applying.
+The initial revision contains a frozen copy of the original schema. Counter columns
+are added by revision 0002, which also adopts unversioned installations that already
+have the columns. Revision 0003 installs equivalent counter guards on legacy tables
+using SQLite triggers; fresh ORM tables also include CHECK constraints. This avoids
+rebuilding a parent table with existing allocation/backup relationships. Startup,
+initialization and seeding run this same revision-tracked upgrade chain.
+
+Migration 0003 rejects invalid pre-existing counter values with an actionable error
+instead of silently modifying or deleting records. Back up an existing database
+before an upgrade. Existing `backend/data/` duplicates are left untouched; they are
+not automatically merged with the canonical file. Do not run downgrade commands on
+real data without reviewing their column/table removal consequences.
 
 ## Tests
 

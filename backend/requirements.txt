@@ -6,3 +6,6 @@ pytest>=8.3,<9
 pytest-cov>=6,<7
 pytest-html>=4.1,<5
 httpx>=0.28,<1
+httpx2>=2.18,<3
+sqlalchemy>=2.0,<3
+alembic>=1.13,<2

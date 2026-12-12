@@ -6,8 +6,8 @@
 > Never put secrets, tokens or passwords in this file.
 
 - **Last updated:** 2026-12-12 by Codex
-- **Status:** Independent QA complete; verdict FAIL, remediation pending
-- **Current focus:** Review Incident Management audit: 4 High, 8 Medium, 3 Low and 1 Informational findings; no fixes applied.
+- **Status:** Remediation complete; full re-audit PASS
+- **Current focus:** All 16 audit findings fixed and verified; existing business data and approved UI preserved; normal services restored.
 
 ---
 
@@ -20,7 +20,7 @@ Existing project content includes a Next.js/Tailwind frontend, FastAPI backend, 
 ## 2. Requirements & Features
 | ID | Requirement / feature | Priority | Status | Notes |
 |---|---|---|---|---|
-| R1 | Incident Management CRUD API and interface | High | QA failed | Implementation and original suites/build pass; independent 2026-12-12 audit found unresolved defects. See `INCIDENT_MANAGEMENT_QA_AUDIT.md`. |
+| R1 | Incident Management CRUD API and interface | High | Complete; QA PASS | All 16 initial findings fixed; 38 backend + 18 DB + 9 frontend tests, 154 audit probes, TypeScript/builds and live browser integration verified. See `INCIDENT_MANAGEMENT_QA_AUDIT.md`. |
 
 ## 3. Technology Stack & Architecture
 - **Languages / frameworks:** Next.js, TypeScript, Tailwind CSS, shadcn-style local UI components; FastAPI, Pydantic, SQLAlchemy, SQLite, and Pytest.
@@ -53,17 +53,18 @@ Existing project content includes a Next.js/Tailwind frontend, FastAPI backend, 
 ## 5. Roadmap
 | Phase / milestone | Scope | Target date | Status |
 |---|---|---|---|
-| Incident Management | Implement CRUD API, UI, tests, and verification | 2026-12-12 | Implemented; independent QA failed |
+| Incident Management | Implement CRUD API, UI, tests, and verification | 2026-12-12 | Complete; full re-audit PASS |
 
 ## 6. Tasks
 ### Ongoing
-- [x] Implement and verify Incident Management, done 2026-12-12
+- None; remediation and re-audit complete.
 
 ### Pending
-- [ ] Review and separately authorize remediation of the audit findings before proceeding to later modules.
 - [ ] Later assignment modules, outside current scope
 
 ### Completed
+- [x] Fix QA-001 through QA-016 and rerun the full audit, done 2026-12-12; verdict PASS. All 65 automated tests and 154 API/migration probes passed; browser failures corrected/retested. Canonical migration verified on original-file copies, then live storage; all original business rows preserved, duplicate files untouched and prototype unchanged. QA data cleaned and normal servers restored on 3000/8000.
+- [x] Implement and verify Incident Management, done 2026-12-12
 - [x] Independent Incident Management QA audit, done 2026-12-12; 138 API probes, 16 migration/integrity probes, actual browser workflows, original 5 backend + 13 database + 3 frontend tests, TypeScript and builds executed; verdict FAIL. No application source fixes; original DB hashes and prototype preserved; QA servers/data cleaned.
 - [x] Inspect existing project structure and prototype, done 2026-12-11, verified by filesystem and source inspection
 - [x] Create initial `.plan` from verified facts, done 2026-12-11, verified by file creation
@@ -73,30 +74,35 @@ Existing project content includes a Next.js/Tailwind frontend, FastAPI backend, 
 | ID | Issue | Severity | Status | Notes / workaround |
 |---|---|---|---|---|
 | | Production deployment target is not defined | Low | Open | Outside current module scope. |
-| | FastAPI TestClient reports an upstream httpx/Starlette deprecation warning | Low | Open | Does not affect test results; revisit when dependency versions are refreshed. |
-| QA-001 | Relative/conflicting database paths create separate databases | High | Open | Root DB has 5 districts, existing API returns 0; canonical-path remediation needed. |
-| QA-002 | Fresh Alembic upgrade fails with duplicate counter column | High | Open | Historical revision uses current ORM metadata. |
-| QA-003 | Legacy Alembic upgrade does not retain columns/revision despite success | High | Open | Transaction ownership is likely cause; reproduced on isolated legacy DB. |
-| QA-004 | Header New report claims success without persistent incident save | High | Open | Writes legacy frontend state; dedicated Add incident works. |
-| QA-005–QA-012 | Update omission semantics, integer/generated-title bounds, counter constraints, type parity, error feedback, timestamp zones, modal accessibility | Medium | Open | Exact evidence and acceptance caveats in audit report. |
-| QA-013–QA-015 | Long-token overflow, mobile labels, misleading empty-on-error state | Low | Open | Browser reproduction documented. |
-| QA-016 | Raw SQLite helper has FK enforcement off | Informational | Open | ORM API connections enforce FK correctly; raw helper accepts invalid reference. |
+| | FastAPI TestClient reports an upstream httpx/Starlette deprecation warning | Low | Fixed | Supported httpx2 transport declared/installed; final 38-test backend run had no warnings. |
+| QA-001 | Relative/conflicting database paths create separate databases | High | Fixed | Root-anchored settings and consistent initialization; restored API returns canonical 5 districts; duplicates retained untouched. |
+| QA-002 | Fresh Alembic upgrade fails with duplicate counter column | High | Fixed | Frozen original DDL and idempotent counter adoption; fresh/repeated upgrades passed. |
+| QA-003 | Legacy Alembic upgrade does not retain columns/revision despite success | High | Fixed | PRAGMA transaction committed before Alembic; reopened legacy DB retains columns/head revision and original row. |
+| QA-004 | Header New report claims success without persistent incident save | High | Fixed | Header opens persistent API workflow; browser-created header record survived refresh/restart and appeared in SQLite. |
+| QA-005–QA-012 | Update omission semantics, integer/generated-title bounds, counter constraints, type parity, error feedback, timestamp zones, modal accessibility | Medium | Fixed | Partial PUT, strict bounded input, legacy-safe read responses, guards, inline errors, UTC and focus/inert modal behavior verified. Additional backdrop-focus regression corrected and passed dev/prod retests. |
+| QA-013–QA-015 | Long-token overflow, mobile labels, misleading empty-on-error state | Low | Fixed | Text wraps; mobile names preserved; real outage shows error/Retry with disabled create, no false empty state. |
+| QA-016 | Raw SQLite helper has FK enforcement off | Informational | Fixed | PRAGMA enabled on every raw connection; invalid reference rejected; allocation/backup deletion guards passed. |
 
 ## 8. Technical Decisions
 | Date | Decision | Reason | Alternatives considered |
 |---|---|---|---|
+| 2026-12-12 | Use one root-anchored DB path and the same Alembic chain for API startup, initialization and seeding | Prevent cwd-dependent databases and inconsistent upgrades; retain old duplicate files without auto-merging user data | Relative defaults and separate create_all/ALTER paths |
+| 2026-12-12 | Freeze original migration DDL; adopt pre-existing counter columns; use legacy counter triggers without rebuilding parent tables | Preserve IDs, values and allocation/backup relationships while adding enforcement | Batch-rebuild incidents with FK enforcement disabled |
+| 2026-12-12 | PUT updates supplied fields only; strict bounded JSON integers and UI-aligned type vocabulary; serialize timestamps explicitly as UTC | Meet audit omission-preservation and validation expectations without rewriting legacy text on unrelated edits | Full replacement and permissive coercion |
+| 2026-12-12 | Header New report opens the existing persistent form; add named modal focus handling, inline errors and text wrapping using existing styles | Fix integration/accessibility defects while retaining the approved visual design | New UI design or separate entry workflow |
 | 2026-12-11 | Preserve the existing single-file HTML structure until requirements are known | Avoid inventing scope or changing the prototype prematurely | Framework migration, TBD |
 | 2026-12-12 | Reuse shared SQLAlchemy models and the configured SQLite development path for the API | Avoid duplicate persistence configuration and ensure restart persistence | Separate backend ORM, in-memory frontend state |
 | 2026-12-12 | Add only `medical_needs` and `vulnerable_people` to the incident schema | These requested fields have no equivalent in the existing Incident table | Encoding counters in description or unrelated columns |
 
 ## 9. Discussions & Requirement Changes
+- 2026-12-12: User authorized fixing every audit finding, High/Medium first, then full re-audit; preserve existing data and approved UI. Test migrations against copies before applying to the canonical database; preserve initial audit history.
 - 2026-12-12: User requested a formal adversarial QA audit with no application fixes or UI redesign; use isolated test data and preserve original data. Results saved in the requested Markdown report and `qa/incident-audit/` evidence.
 - 2026-12-12: User supplied Incident Management requirements; scope explicitly excludes agent integrations and unrelated modules.
 
 ## 10. Next Steps & Priorities
-1. Review the FAIL verdict and prioritize canonical DB setup, Alembic migration correctness and persistent header incident entry.
-2. Remediate only when separately requested, then rerun the isolated audit including validation, timestamps, constraints and accessibility.
-3. Keep later modules out of scope until separately requested; revisit dependency warnings during maintenance.
+1. Use the verified Incident Management module; current report records PASS and retains the initial FAIL history.
+2. Keep the original local DB backups; future changes should run the regression suites and use a fresh QA_AUDIT_DIR for probes without overwriting evidence.
+3. Implement later modules only when separately requested. Formal load/soak, other browsers and screen-reader certification remain outside this executed audit; direct prototype file viewing was policy-blocked, with source/UI comparison performed.
 
 ## 11. Git & GitHub
 - **Repository URL:** https://github.com/SarangaChamod/EEI6320EES6320-Intelligent-Systems-and-Agent-Technology.git
@@ -110,11 +116,14 @@ Existing project content includes a Next.js/Tailwind frontend, FastAPI backend, 
 ## 12. Related Documentation
 - `INCIDENT_MANAGEMENT_QA_AUDIT.md`: formal independent QA report, per-test evidence, 16 findings and recommendations.
 - `qa/incident-audit/`: QA-only reproduction harnesses, JSON observations and JUnit results; disposable databases/source copies removed.
+- `INCIDENT_MANAGEMENT_QA_AUDIT_INITIAL.md`: preserved original FAIL report with its original relative evidence links intact.
+- `qa/incident-audit/rerun-2026-12-12/`: final PASS evidence, regression results, copy/live preservation checks and defect closures. Private backups/snapshot are local and Git-ignored.
 - `disaster_response_demo.html`: Existing standalone dashboard prototype.
 - User Task 1 requirements in the 2026-12-12 session request.
 
 ## 13. Session Log
 <!-- Newest first. One short entry per working session. Older entries go to .plan-archive.md -->
+- **2026-12-12, Codex:** Authorized remediation completed: fixed all 16 initial findings, preserved approved styles and prototype, verified upgrades on copies and canonical live DB without changing any original business row. Final suites: backend 38, DB 18, frontend 9; 138 API + 16 migration probes PASS; TypeScript/builds/dependencies PASS; actual Chrome CRUD, faults, restarts, responsive layouts and keyboard focus verified. Extra backdrop focus failure discovered during re-audit corrected and passed dev/production retests. Old duplicate DBs untouched, local backups retained, QA data/servers removed and normal 3000/8000 services restored. | files: `backend/`, `database/`, `frontend/`, `INCIDENT_MANAGEMENT_QA_AUDIT.md`, `qa/incident-audit/rerun-2026-12-12/`, `.plan` | result: PASS, all 16 findings closed | next: later modules only when requested
 - **2026-12-12, Codex:** Completed adversarial Incident Management audit without application fixes. Original tests passed (5 backend, 13 DB, 3 frontend), TypeScript/builds passed; 138 API probes, 16 migration/integrity probes and live browser integration exposed 4 High/8 Medium/3 Low/1 Informational findings. Real restarts verified persistence; original DB SHA-256 hashes/prototype preserved; QA servers and disposable data cleaned. Alembic/Mako installed into existing venv for migration tests. | files: `INCIDENT_MANAGEMENT_QA_AUDIT.md`, `qa/incident-audit/`, `.plan` | result: FAIL | next: review findings; no fixes authorized by this audit
 - **2026-12-11, OpenCode:** Inspected project status and existing HTML prototype; created `.plan` from verified facts. | files: `.plan`, `disaster_response_demo.html` | result: project context recorded; no requirements invented | next: await project direction
 - **2026-12-12, OpenCode:** Diagnosed failed push: `main` had no commits because no files were staged. Added a root ignore policy to exclude generated files and local databases; initial commit and push pending. | files: `.gitignore`, `.plan` | result: Git setup ready for staging | next: review, commit, and push

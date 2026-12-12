@@ -1,0 +1,20 @@
+ M backend/app/api/router.py
+ M backend/app/core/config.py
+ M backend/app/db/database.py
+ M backend/app/main.py
+ M backend/requirements.txt
+ M database/models/incident.py
+ M database/schema/tables.sql
+ M frontend/app/page.tsx
+ M frontend/lib/api.ts
+ M frontend/test/setup.ts
+?? INCIDENT_MANAGEMENT_TEST_REPORT.md
+?? backend/app/api/routes/districts.py
+?? backend/app/api/routes/incidents.py
+?? backend/tests/integration/test_incidents.py
+?? database/migrations/versions/0002_incident_management_fields.py
+?? frontend/components/incidents/
+?? frontend/test/incidents.test.tsx
+?? qa/incident-audit/INITIAL_INCIDENT_MANAGEMENT_QA_AUDIT.md
+?? qa/incident-audit/prepare_remediation.py
+?? qa/incident-audit/rerun-2026-12-12/

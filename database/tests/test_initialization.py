@@ -11,7 +11,11 @@ def test_initialization_is_repeatable(tmp_path: Path):
     initialize_database(path)
     initialize_database(path)
     assert path.exists()
-    assert len(inspect(create_engine(f"sqlite:///{path.as_posix()}")).get_table_names()) == 5
+    engine = create_engine(f"sqlite:///{path.as_posix()}")
+    assert set(inspect(engine).get_table_names()) == {"districts", "incidents", "resources", "resource_allocations", "backup_resource_requests", "alembic_version"}
+    with engine.connect() as connection:
+        assert connection.exec_driver_sql("SELECT version_num FROM alembic_version").scalar_one() == "0003_incident_counter_guards"
+    engine.dispose()
 
 
 def test_seed_is_idempotent(tmp_path: Path):

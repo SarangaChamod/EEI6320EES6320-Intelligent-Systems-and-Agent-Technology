@@ -1,0 +1,66 @@
+[
+  {
+    "id": "INT-1",
+    "description": "Create through frontend -> SQLite",
+    "expected": "Persistent correct data and controlled feedback",
+    "actual": "Browser-created #1 persisted with population 350, medical 4, vulnerable 12; dedicated QA database queried directly.",
+    "status": "PASS",
+    "evidence": "live-check-delete.json; browser UI-04-05"
+  },
+  {
+    "id": "INT-2",
+    "description": "Create through API -> frontend",
+    "expected": "Persistent correct data and controlled feedback",
+    "actual": "API-created #2 displayed after reload with Landslide/Colombo/50 people.",
+    "status": "PASS",
+    "evidence": "live-api-create.json; browser UI-31-api-create"
+  },
+  {
+    "id": "INT-3",
+    "description": "Update through frontend -> SQLite",
+    "expected": "Persistent correct data and controlled feedback",
+    "actual": "SQLite #1 became QA Browser Kelaniya / Responding; population 350 and counts 4/12/description remained.",
+    "status": "PASS",
+    "evidence": "live-before.json; live-after.json; browser UI-08"
+  },
+  {
+    "id": "INT-4",
+    "description": "Update through API -> frontend",
+    "expected": "Persistent correct data and controlled feedback",
+    "actual": "API changed #2 to QA API Updated; production and development browsers displayed it.",
+    "status": "PASS",
+    "evidence": "live-before.json; browser UI-31-api-update, UI-33"
+  },
+  {
+    "id": "INT-5",
+    "description": "Delete selected QA record -> frontend + SQLite",
+    "expected": "Persistent correct data and controlled feedback",
+    "actual": "Confirmed deletion removed QA Optional only; unrelated #1 remained. Final QA-only cleanup deleted IDs 4/3/2/1, API returned [].",
+    "status": "PASS",
+    "evidence": "live-cleanup.json; browser UI-12; deleted-after-restart.json"
+  },
+  {
+    "id": "INT-6",
+    "description": "Real process restart persistence",
+    "expected": "Persistent correct data and controlled feedback",
+    "actual": "Stopped QA API PID 24892, restarted PID 25144: create/edit/header values survived; after cleanup restarted PID 23036: deleted records remained absent.",
+    "status": "PASS",
+    "evidence": "live-after.json; deleted-after-restart.json; browser UI-15-retry, UI-38"
+  },
+  {
+    "id": "INT-7",
+    "description": "Backend outage / failing mutations",
+    "expected": "Persistent correct data and controlled feedback",
+    "actual": "Real outage showed error + Retry without empty assertion; POST/PUT errors visible inside dialog; failed DELETE retained row.",
+    "status": "PASS",
+    "evidence": "browser UI-15, UI-16, UI-17, UI-18, UI-15-retry"
+  },
+  {
+    "id": "INT-8",
+    "description": "Direct API bypass attempts",
+    "expected": "Persistent correct data and controlled feedback",
+    "actual": "Invalid types, negative counts, unsupported disaster types and oversized integers rejected with 422; FK references checked.",
+    "status": "PASS",
+    "evidence": "api-results.json; integrity-results.json"
+  }
+]

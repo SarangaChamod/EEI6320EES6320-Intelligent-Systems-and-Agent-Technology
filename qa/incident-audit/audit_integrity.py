@@ -1,7 +1,9 @@
-import sys,json,sqlite3,io,contextlib,hashlib
+import os,sys,json,sqlite3,io,contextlib,hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(ROOT/'backend')]
-OUT=Path(__file__).resolve().parent
+OUT=Path(os.environ.get('QA_AUDIT_DIR',Path(__file__).resolve().parent))
+OUT.mkdir(parents=True,exist_ok=True)
+if (OUT/'integrity-results.json').exists():raise RuntimeError('Preserve prior evidence: select a fresh QA_AUDIT_DIR')
 from app.db.database import initialize_database
 from app.main import create_app
 from app.core.config import Settings
@@ -17,10 +19,13 @@ def rec(id,desc,expected,actual,ok):
 def legacy(name):
     p=OUT/name
     if p.exists(): raise RuntimeError('Refusing to overwrite '+str(p))
-    initialize_database(p);seed_database(p)
+    # Build the actual historical revision; current guarded schemas intentionally
+    # cannot be converted into a legacy fixture by dropping guarded columns.
+    command.upgrade(config(p),'0001_initial_schema')
     c=sqlite3.connect(p)
-    c.execute("INSERT INTO incidents (title,disaster_type,district_id,location,affected_population,medical_needs,vulnerable_people,severity,risk_score,priority_level,status,reported_at) VALUES ('QA legacy','Flood',1,'QA legacy',15,0,0,'High',43,'Medium','Open',CURRENT_TIMESTAMP)")
-    c.execute('ALTER TABLE incidents DROP COLUMN medical_needs');c.execute('ALTER TABLE incidents DROP COLUMN vulnerable_people');c.commit();c.close();return p
+    for n,name in enumerate(['Colombo','Gampaha','Kalutara','Kegalle','Ratnapura'],1):c.execute("INSERT INTO districts (id,name,province) VALUES (?,?,'QA')",(n,name))
+    c.execute("INSERT INTO incidents (title,disaster_type,district_id,location,affected_population,severity,risk_score,priority_level,status,reported_at) VALUES ('QA legacy','Flood',1,'QA legacy',15,'High',43,'Medium','Open',CURRENT_TIMESTAMP)")
+    c.commit();c.close();return p
 def cols(p):
     with sqlite3.connect(p) as c: return [r[1] for r in c.execute('PRAGMA table_info(incidents)')]
 def config(p):
@@ -56,13 +61,17 @@ with TestClient(create_app(Settings(database_path=DB)),raise_server_exceptions=F
     minimum={k:base[k] for k in ['disaster_type','district_id','location','affected_population','severity']};minimum['location']='QA changed'
     r=client.put('/api/incidents/'+str(i),json=minimum)
     rec('UPDATE-OMITTED','Update required fields only; preserve optional fields','Medical=4, vulnerable=8, Responding, description/title preserved',r.json(),all(r.json().get(k)==base[k] for k in ['medical_needs','vulnerable_people','status','description','title']))
-    payload=base|{'disaster_type':'X'*50,'location':'Y'*255};payload.pop('title')
+    # Use a supported type to isolate the derived-title length regression.
+    payload=base|{'disaster_type':'Flood','location':'Y'*255};payload.pop('title')
     r=client.post('/api/incidents',json=payload)
     rec('TITLE-GENERATED','Valid maximum fields with omitted title','201 with valid generated title',{'code':r.status_code,'body':r.json()},r.status_code==201)
     for field in ['medical_needs','vulnerable_people']:
-        with sqlite3.connect(DB) as c:c.execute('UPDATE incidents SET '+field+'=-5 WHERE id=?',(i,));c.commit()
+        rejected=False
+        try:
+            with sqlite3.connect(DB) as c:c.execute('UPDATE incidents SET '+field+'=-5 WHERE id=?',(i,));c.commit()
+        except sqlite3.IntegrityError:rejected=True
         r=client.get('/api/incidents')
-        rec('POISON-'+field,'Read list after DB accepts negative '+field,'DB prevents invalid write; list remains usable',{'code':r.status_code,'body':r.json()},r.status_code==200)
+        rec('POISON-'+field,'Attempt invalid stored counter '+field,'DB prevents invalid write; list remains usable',{'invalid_write_rejected':rejected,'code':r.status_code,'body':r.json()},rejected and r.status_code==200)
         with sqlite3.connect(DB) as c:c.execute('UPDATE incidents SET '+field+'=0 WHERE id=?',(i,));c.commit()
     for method in ['GET','PUT','DELETE']:
         kw={'json':base} if method=='PUT' else {}

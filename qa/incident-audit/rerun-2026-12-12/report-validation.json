@@ -1,0 +1,11 @@
+{
+  "missing_report_links": [],
+  "invalid_statuses": [],
+  "unresolved_failures": [],
+  "secret_pattern_files": [],
+  "original_report_preserved": true,
+  "ignored-original-data-snapshot.json": true,
+  "ignored-backups/data_database_disaster_response.db": true,
+  "forbidden_staged_files": [],
+  "all_checks_ok": true
+}

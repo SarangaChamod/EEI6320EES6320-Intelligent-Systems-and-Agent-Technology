@@ -1,0 +1,24 @@
+{
+  "removed": [
+    "qa\\incident-audit\\rerun-2026-12-12\\api-qa.db",
+    "qa\\incident-audit\\rerun-2026-12-12\\browser-qa.db",
+    "qa\\incident-audit\\rerun-2026-12-12\\extra-api.db",
+    "qa\\incident-audit\\rerun-2026-12-12\\migration-fresh.db",
+    "qa\\incident-audit\\rerun-2026-12-12\\migration-legacy.db",
+    "qa\\incident-audit\\rerun-2026-12-12\\standalone-legacy.db",
+    "qa\\incident-audit\\rerun-2026-12-12\\startup-legacy.db",
+    "qa\\incident-audit\\rerun-2026-12-12\\copy-data_database_disaster_response.db",
+    "qa\\incident-audit\\rerun-2026-12-12\\copy-backend_data_database_disaster_response.db",
+    "qa\\incident-audit\\rerun-2026-12-12\\copy-backend_data_app.db",
+    "qa\\incident-audit\\rerun-2026-12-12\\backend-smoke-tmp",
+    "qa\\incident-audit\\rerun-2026-12-12\\backend-regression-tmp",
+    "qa\\incident-audit\\rerun-2026-12-12\\backend-final-tmp",
+    "qa\\incident-audit\\rerun-2026-12-12\\database-regression-tmp",
+    "qa\\incident-audit\\rerun-2026-12-12\\conditions.json",
+    "qa\\incident-audit\\rerun-2026-12-12\\edit_header.py",
+    "frontend\\.qa-audit-dev"
+  ],
+  "failures": [],
+  "backups_retained": true,
+  "prototype_unchanged": true
+}

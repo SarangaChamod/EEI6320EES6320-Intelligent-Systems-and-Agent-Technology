@@ -8,10 +8,9 @@ from typing import Iterator
 
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
+from .paths import PROJECT_ROOT, DEFAULT_DATABASE_PATH, resolve_database_path
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_DATABASE_PATH = PROJECT_ROOT / "data" / "database" / "disaster_response.db"
-DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DEFAULT_DATABASE_PATH.as_posix()}")
+DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{resolve_database_path(os.getenv('DATABASE_PATH', str(DEFAULT_DATABASE_PATH))).as_posix()}")
 
 
 def create_sqlite_engine(database_url: str = DATABASE_URL) -> Engine:

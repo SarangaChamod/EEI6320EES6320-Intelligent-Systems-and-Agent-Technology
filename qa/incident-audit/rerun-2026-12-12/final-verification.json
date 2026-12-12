@@ -1,0 +1,89 @@
+{
+  "preserved": {
+    "data/database/disaster_response.db": {
+      "business_rows_unchanged": true,
+      "table_checks": {
+        "districts": true,
+        "incidents": true,
+        "resources": true,
+        "resource_allocations": true,
+        "backup_resource_requests": true
+      },
+      "file_sha256_unchanged": false
+    },
+    "backend/data/database/disaster_response.db": {
+      "business_rows_unchanged": true,
+      "table_checks": {
+        "districts": true,
+        "incidents": true,
+        "resources": true,
+        "resource_allocations": true,
+        "backup_resource_requests": true
+      },
+      "file_sha256_unchanged": true
+    },
+    "backend/data/app.db": {
+      "business_rows_unchanged": true,
+      "table_checks": {},
+      "file_sha256_unchanged": true
+    }
+  },
+  "default_paths": {
+    ".": "D:\\Degree\\4year 2sem\\EEI6320EES6320 Intelligent Systems and Agent Technology\\data\\database\\disaster_response.db",
+    "backend": "D:\\Degree\\4year 2sem\\EEI6320EES6320 Intelligent Systems and Agent Technology\\data\\database\\disaster_response.db"
+  },
+  "ports": {
+    "3000": "LISTENING",
+    "8000": "LISTENING",
+    "3100": "CLOSED",
+    "3101": "CLOSED",
+    "8100": "CLOSED"
+  },
+  "services": {
+    "/api/health": {
+      "status": 200
+    },
+    "/api/incidents": {
+      "status": 200,
+      "count": 0
+    },
+    "/api/districts": {
+      "status": 200,
+      "count": 5
+    },
+    "/docs": {
+      "status": 200
+    },
+    "/openapi.json": {
+      "status": 200
+    },
+    "frontend": {
+      "status": 200,
+      "has_approved_title": true
+    },
+    "cors-http://localhost:3000": {
+      "status": 200,
+      "allowed": "http://localhost:3000"
+    },
+    "cors-https://qa-untrusted.invalid": {
+      "status": 400,
+      "allowed": null
+    }
+  },
+  "versions": {
+    "fastapi": "0.167.0",
+    "starlette": "1.10.0",
+    "sqlalchemy": "2.1.10",
+    "pydantic": "2.14.4",
+    "pytest": "8.4.2",
+    "alembic": "1.20.1",
+    "httpx": "0.29.0",
+    "httpx2": "2.18.1"
+  },
+  "prototype_unchanged": true,
+  "no_disposable_db_files": true,
+  "disposable_frontend_removed": true,
+  "normal_client_has_default_api": true,
+  "normal_client_has_qa_api": false,
+  "all_checks_ok": true
+}

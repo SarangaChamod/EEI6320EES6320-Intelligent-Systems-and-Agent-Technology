@@ -1,0 +1,522 @@
+[
+  {
+    "id": "AUTO-Backend-1",
+    "description": "tests.integration.test_database::test_database_initializes_and_accepts_connections",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 6.542 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-2",
+    "description": "tests.integration.test_incident_regressions::test_canonical_paths_do_not_depend_on_working_directory",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 0.005 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-3",
+    "description": "tests.integration.test_incident_regressions::test_partial_updates_preserve_optional_fields_and_timestamp_zones",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 8.906 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-4",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[True-district_id]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 9.351 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-5",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[True-affected_population]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 3.582 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-6",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[True-medical_needs]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 6.392 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-7",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[True-vulnerable_people]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 2.881 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-8",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[2-district_id]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 3.831 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-9",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[2-affected_population]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 5.014 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-10",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[2-medical_needs]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 2.409 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-11",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[2-vulnerable_people]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 3.857 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-12",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[1.5-district_id]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 5.658 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-13",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[1.5-affected_population]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 2.902 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-14",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[1.5-medical_needs]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 4.261 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-15",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[1.5-vulnerable_people]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 2.389 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-16",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[1000000000000000000000000000000-district_id]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 2.897 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-17",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[1000000000000000000000000000000-affected_population]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 4.187 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-18",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[1000000000000000000000000000000-medical_needs]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 2.595 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-19",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[1000000000000000000000000000000-vulnerable_people]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 3.828 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-20",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[None-district_id]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 6.371 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-21",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[None-affected_population]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 3.996 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-22",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[None-medical_needs]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 2.121 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-23",
+    "description": "tests.integration.test_incident_regressions::test_integer_types_and_bounds_are_checked_before_sqlite[None-vulnerable_people]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 3.901 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-24",
+    "description": "tests.integration.test_incident_regressions::test_huge_resource_ids_return_validation_error[GET]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 2.282 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-25",
+    "description": "tests.integration.test_incident_regressions::test_huge_resource_ids_return_validation_error[PUT]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 1.978 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-26",
+    "description": "tests.integration.test_incident_regressions::test_huge_resource_ids_return_validation_error[DELETE]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 2.280 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-27",
+    "description": "tests.integration.test_incident_regressions::test_disaster_types_match_form_vocabulary[AlienAttack]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 3.586 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-28",
+    "description": "tests.integration.test_incident_regressions::test_disaster_types_match_form_vocabulary[flood]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 5.649 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-29",
+    "description": "tests.integration.test_incident_regressions::test_disaster_types_match_form_vocabulary[]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 2.066 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-30",
+    "description": "tests.integration.test_incident_regressions::test_disaster_types_match_form_vocabulary[   ]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 3.229 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-31",
+    "description": "tests.integration.test_incident_regressions::test_maximum_location_can_generate_bounded_title",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 2.074 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-32",
+    "description": "tests.integration.test_incident_regressions::test_update_can_clear_description_but_not_required_fields",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 2.259 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-33",
+    "description": "tests.integration.test_incident_regressions::test_raw_connection_helper_enforces_foreign_keys",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 2.244 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-34",
+    "description": "tests.integration.test_incident_regressions::test_legacy_text_remains_readable_and_unchanged_on_unrelated_update",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 2.688 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-35",
+    "description": "tests.integration.test_incidents::test_incident_crud_and_persistence",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 5.220 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-36",
+    "description": "tests.integration.test_incidents::test_incident_validation_and_district_foreign_key",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 2.041 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-37",
+    "description": "tests.integration.test_incidents::test_missing_incident_returns_not_found",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 1.910 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Backend-38",
+    "description": "tests.unit.test_health::test_health_check",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 3.029 seconds",
+    "status": "PASS",
+    "evidence": "backend-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-1",
+    "description": "database.tests.test_initialization::test_initialization_is_repeatable",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 11.809 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-2",
+    "description": "database.tests.test_initialization::test_seed_is_idempotent",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 13.442 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-3",
+    "description": "database.tests.test_migration_regressions::test_fresh_and_legacy_upgrade_retain_revision_and_rows",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 25.483 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-4",
+    "description": "database.tests.test_migration_regressions::test_adopt_unversioned_database_with_relationships_without_rebuilding",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 14.037 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-5",
+    "description": "database.tests.test_migration_regressions::test_negative_counters_rejected_by_migrated_database[medical_needs]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 15.455 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-6",
+    "description": "database.tests.test_migration_regressions::test_negative_counters_rejected_by_migrated_database[vulnerable_people]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 14.224 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-7",
+    "description": "database.tests.test_migration_regressions::test_invalid_legacy_values_are_not_silently_rewritten",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 6.875 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-8",
+    "description": "database.tests.test_relationships::test_relationships_round_trip",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 6.622 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-9",
+    "description": "database.tests.test_relationships::test_allocation_quantity_must_be_positive[0]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 6.178 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-10",
+    "description": "database.tests.test_relationships::test_allocation_quantity_must_be_positive[-1]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 7.707 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-11",
+    "description": "database.tests.test_relationships::test_backup_request_constraints",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 6.696 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-12",
+    "description": "database.tests.test_relationships::test_invalid_foreign_keys_are_rejected",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 7.610 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-13",
+    "description": "database.tests.test_schema::test_all_tables_and_primary_keys",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 7.514 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-14",
+    "description": "database.tests.test_schema::test_foreign_keys_are_enabled",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 8.112 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-15",
+    "description": "database.tests.test_schema::test_district_names_are_unique",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 7.462 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-16",
+    "description": "database.tests.test_schema::test_resource_quantities_are_constrained[-1-0]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 9.338 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-17",
+    "description": "database.tests.test_schema::test_resource_quantities_are_constrained[5--1]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 4.555 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Database-18",
+    "description": "database.tests.test_schema::test_resource_quantities_are_constrained[5-6]",
+    "expected": "Pass behavior/regression assertion",
+    "actual": "Executed; 8.902 seconds",
+    "status": "PASS",
+    "evidence": "database-tests.xml"
+  },
+  {
+    "id": "AUTO-Frontend-page.test.tsx-1",
+    "description": "renders the approved overview dashboard",
+    "expected": "Pass browser-component regression assertion",
+    "actual": "Executed in final npm test: 3 files, 9 tests passed, 3.82s; no warnings",
+    "status": "PASS",
+    "evidence": "command-observations.json"
+  },
+  {
+    "id": "AUTO-Frontend-incidents.test.tsx-1",
+    "description": "renders incidents returned by the API",
+    "expected": "Pass browser-component regression assertion",
+    "actual": "Executed in final npm test: 3 files, 9 tests passed, 3.82s; no warnings",
+    "status": "PASS",
+    "evidence": "command-observations.json"
+  },
+  {
+    "id": "AUTO-Frontend-incidents.test.tsx-2",
+    "description": "shows an empty state and validates required create fields",
+    "expected": "Pass browser-component regression assertion",
+    "actual": "Executed in final npm test: 3 files, 9 tests passed, 3.82s; no warnings",
+    "status": "PASS",
+    "evidence": "command-observations.json"
+  },
+  {
+    "id": "AUTO-Frontend-audit-regressions.test.tsx-1",
+    "description": "normalizes server validation arrays into readable field errors",
+    "expected": "Pass browser-component regression assertion",
+    "actual": "Executed in final npm test: 3 files, 9 tests passed, 3.82s; no warnings",
+    "status": "PASS",
+    "evidence": "command-observations.json"
+  },
+  {
+    "id": "AUTO-Frontend-audit-regressions.test.tsx-2",
+    "description": "keeps focus inside a named modal and restores its opener",
+    "expected": "Pass browser-component regression assertion",
+    "actual": "Executed in final npm test: 3 files, 9 tests passed, 3.82s; no warnings",
+    "status": "PASS",
+    "evidence": "command-observations.json"
+  },
+  {
+    "id": "AUTO-Frontend-audit-regressions.test.tsx-3",
+    "description": "distinguishes failed loading from an empty database and retries",
+    "expected": "Pass browser-component regression assertion",
+    "actual": "Executed in final npm test: 3 files, 9 tests passed, 3.82s; no warnings",
+    "status": "PASS",
+    "evidence": "command-observations.json"
+  },
+  {
+    "id": "AUTO-Frontend-audit-regressions.test.tsx-4",
+    "description": "shows local whitespace and API field errors within the open form",
+    "expected": "Pass browser-component regression assertion",
+    "actual": "Executed in final npm test: 3 files, 9 tests passed, 3.82s; no warnings",
+    "status": "PASS",
+    "evidence": "command-observations.json"
+  },
+  {
+    "id": "AUTO-Frontend-audit-regressions.test.tsx-5",
+    "description": "routes the header New report into the persistent API workflow",
+    "expected": "Pass browser-component regression assertion",
+    "actual": "Executed in final npm test: 3 files, 9 tests passed, 3.82s; no warnings",
+    "status": "PASS",
+    "evidence": "command-observations.json"
+  },
+  {
+    "id": "AUTO-Frontend-audit-regressions.test.tsx-6",
+    "description": "prevents duplicate submits while the first save is pending",
+    "expected": "Pass browser-component regression assertion",
+    "actual": "Executed in final npm test: 3 files, 9 tests passed, 3.82s; no warnings",
+    "status": "PASS",
+    "evidence": "command-observations.json"
+  }
+]

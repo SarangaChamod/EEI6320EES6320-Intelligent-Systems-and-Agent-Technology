@@ -1,0 +1,18 @@
+{
+  "verdict": "PASS",
+  "resolved_findings": 16,
+  "backend_tests": 38,
+  "database_tests": 18,
+  "frontend_tests": 9,
+  "api_probes": 138,
+  "integrity_probes": 16,
+  "browser_observations": 48,
+  "browser_raw_counts": {
+    "PASS": 46,
+    "FAIL": 1,
+    "BLOCKED": 1
+  },
+  "unresolved_failures": 0,
+  "original_rows_preserved": true,
+  "prototype_unchanged": true
+}

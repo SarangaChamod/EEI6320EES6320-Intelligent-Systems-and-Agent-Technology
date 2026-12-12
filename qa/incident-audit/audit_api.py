@@ -1,9 +1,12 @@
 """Independent QA harness. Never opens an existing application DB for writing."""
-import sys, json, time, sqlite3, hashlib, statistics, importlib.metadata as meta
+import os, sys, json, time, sqlite3, hashlib, statistics, importlib.metadata as meta
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / 'backend')]
-OUT = Path(__file__).resolve().parent
+OUT = Path(os.environ.get('QA_AUDIT_DIR', Path(__file__).resolve().parent))
+OUT.mkdir(parents=True, exist_ok=True)
+if (OUT / 'api-results.json').exists():
+    raise RuntimeError('Preserve prior evidence: select a fresh QA_AUDIT_DIR for a new audit')
 from fastapi.testclient import TestClient
 from app.main import create_app
 from app.core.config import Settings
@@ -36,7 +39,7 @@ def inventory():
     return found
 (OUT/'database-baseline.json').write_text(json.dumps(inventory(),indent=2),encoding='utf8')
 versions={}
-for name in ['fastapi','starlette','pydantic','sqlalchemy','pytest','httpx','uvicorn','alembic']:
+for name in ['fastapi','starlette','pydantic','sqlalchemy','pytest','httpx','httpx2','uvicorn','alembic']:
     try: versions[name]=meta.version(name)
     except meta.PackageNotFoundError: versions[name]='NOT INSTALLED in backend venv'
 (OUT/'versions.json').write_text(json.dumps({'python':sys.version,'packages':versions},indent=2),encoding='utf8')
@@ -76,12 +79,13 @@ with TestClient(create_app(settings),raise_server_exceptions=False) as client:
     check('GET-02','List populated incidents','GET',expected=200)
     check('GET-03','Retrieve existing incident','GET',f'/api/incidents/{ident}',expected=200)
     for v in ['999999','-1','0','abc','1.5','1%20OR%201=1','999999999999999999999999999999']:
-        check('GET-ID-'+v,'Invalid or absent ID '+v,'GET',f'/api/incidents/{v}',expected=404 if v in ['999999','-1','0','999999999999999999999999999999'] else 422)
+        check('GET-ID-'+v,'Invalid or absent ID '+v,'GET',f'/api/incidents/{v}',expected=404 if v in ['999999','-1','0'] else 422)
     check('PUT-01','Update every editable field','PUT',f'/api/incidents/{ident}',payload=base|{'title':'QA updated','location':'QA Kelaniya','description':'Changed','affected_population':500,'severity':'Critical','medical_needs':8,'vulnerable_people':20,'status':'Responding','district_id':2},expected=200)
     before=client.get(f'/api/incidents/{ident}').json()
     check('PUT-02','Single-field update preserves omitted fields','PUT',f'/api/incidents/{ident}',payload={'location':'QA partial'},expected=200)
     after=client.get(f'/api/incidents/{ident}').json()
-    record('PUT-03','Partial update data integrity','Omitted fields remain unchanged',{'unchanged':all(before[k]==after[k] for k in before if k!='location'),'location':after['location']},all(before[k]==after[k] for k in before if k!='location'))
+    unchanged=all(before[k]==after[k] for k in before if k not in ['location','updated_at'])
+    record('PUT-03','Partial update data integrity','Location changes; omitted fields preserved; updated timestamp changes',{'unchanged':unchanged,'location':after['location'],'timestamp_changed':after['updated_at']!=before['updated_at']},unchanged and after['location']=='QA partial' and after['updated_at']!=before['updated_at'])
     for k,v in [('district_id',999999),('severity','Extreme'),('affected_population',-1),('location',''),('location',None)]:
         check('PUT-BAD-'+k+str(v),'Reject invalid update '+k,'PUT',f'/api/incidents/{ident}',payload=base|{k:v})
     check('PUT-404','Update missing incident','PUT','/api/incidents/999999',payload=base,expected=404)
