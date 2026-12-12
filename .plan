@@ -7,7 +7,7 @@
 
 - **Last updated:** 2026-12-12 by OpenCode
 - **Status:** Planning
-- **Current focus:** Establish initial Git commit and publish the existing project to the configured remote.
+- **Current focus:** Recover project context; user requirements are TBD.
 
 ---
 
@@ -51,7 +51,6 @@ Existing project content is a standalone HTML prototype titled “ResQ Command |
 ## 6. Tasks
 ### Ongoing
 - [ ] Recover requirements and project context, started 2026-12-11
-- [ ] Create the initial Git commit and push `main` to the configured remote, started 2026-12-12
 
 ### Pending
 - [ ] Define requirements and implementation roadmap (priority High / depends on user brief)
@@ -59,6 +58,7 @@ Existing project content is a standalone HTML prototype titled “ResQ Command |
 ### Completed
 - [x] Inspect existing project structure and prototype, done 2026-12-11, verified by filesystem and source inspection
 - [x] Create initial `.plan` from verified facts, done 2026-12-11, verified by file creation
+- [x] Create and push the initial Git commit on `main`, done 2026-12-12, verified by remote push and clean status
 
 ## 7. Known Issues & Bugs
 | ID | Issue | Severity | Status | Notes / workaround |
@@ -85,7 +85,7 @@ Existing project content is a standalone HTML prototype titled “ResQ Command |
 - **Orca worktree:** no
 - **Branching / commit conventions:** TBD
 - **Push policy:** Ask before pushing (default)
-- **Last synced commit:** None; initial commit pending
+- **Last synced commit:** `75e0ffb` (`Initial project commit`), pushed 2026-12-12
 
 ## 12. Related Documentation
 - `disaster_response_demo.html`: Existing standalone dashboard prototype.
@@ -94,3 +94,4 @@ Existing project content is a standalone HTML prototype titled “ResQ Command |
 <!-- Newest first. One short entry per working session. Older entries go to .plan-archive.md -->
 - **2026-12-11, OpenCode:** Inspected project status and existing HTML prototype; created `.plan` from verified facts. | files: `.plan`, `disaster_response_demo.html` | result: project context recorded; no requirements invented | next: await project direction
 - **2026-12-12, OpenCode:** Diagnosed failed push: `main` had no commits because no files were staged. Added a root ignore policy to exclude generated files and local databases; initial commit and push pending. | files: `.gitignore`, `.plan` | result: Git setup ready for staging | next: review, commit, and push
+- **2026-12-12, OpenCode:** Staged the project source while excluding generated artifacts, committed as `75e0ffb`, and pushed `main` to `origin`. | files: repository contents | result: initial remote sync completed | next: recover requirements
