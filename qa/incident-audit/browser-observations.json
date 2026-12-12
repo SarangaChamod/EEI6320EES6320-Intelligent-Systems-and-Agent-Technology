@@ -1,0 +1,268 @@
+[
+  {
+    "id": "UI-01",
+    "description": "Initial incident page",
+    "expected": "Empty state when DB empty",
+    "actual": "No incidents reported yet.; API list []",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-02",
+    "description": "Open / cancel / reopen create dialog",
+    "expected": "Open and close without writing; fresh defaults",
+    "actual": "Location empty on reopen; defaults Flood, first district Colombo, High, zero counts",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-03",
+    "description": "Required location",
+    "expected": "Native validation prevents empty submit",
+    "actual": "validationMessage: Please fill out this field.; dialog remained open",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-04",
+    "description": "Every create control",
+    "expected": "Selectors and numeric/text inputs accept values",
+    "actual": "Selected Gampaha; entered QA Browser Ragama, 350 affected, medical 4, vulnerable 12, description; POST succeeded",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-05",
+    "description": "Creation success and list",
+    "expected": "New row appears after save",
+    "actual": "Incident created successfully.; row #1, Flood, Gampaha, High, 350, Open",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-06",
+    "description": "Details fields",
+    "expected": "Correct ID, district, location, severity, counts, status, description, risk and reported time",
+    "actual": "Viewed #1; counts 350/4/12; description and risk 57/100 present; created/updated timestamps and priority_level are not shown",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-07",
+    "description": "Populate edit",
+    "expected": "All existing editable values preserved",
+    "actual": "Gampaha selected; counts 350/4/12; description retained",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-08",
+    "description": "Save edit and preserve other fields",
+    "expected": "New location/status, unchanged counts/description",
+    "actual": "QA Browser Kelaniya / Responding saved; SQLite retained 350/4/12 and description",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-09",
+    "description": "Whitespace location validation feedback",
+    "expected": "Readable field error in open dialog",
+    "actual": "[object Object] appeared in role=alert outside dialog, under blurred overlay",
+    "status": "FAIL"
+  },
+  {
+    "id": "UI-10",
+    "description": "Negative count validation",
+    "expected": "Reject negative counts",
+    "actual": "Affected -1 invalid; Value must be greater than or equal to 0.",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-11",
+    "description": "Delete cancellation",
+    "expected": "Confirm dialog; cancel leaves row",
+    "actual": "Native confirm detected and dismissed; QA Browser Kelaniya row count remained 1",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-12",
+    "description": "Delete confirmation",
+    "expected": "Delete selected row only",
+    "actual": "Confirmed QA Slow Save #3; row disappeared; QA Browser Kelaniya remained",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-13",
+    "description": "Loading with 2-second QA latency",
+    "expected": "Visible loading state",
+    "actual": "Loading incidents... visible before list; fault wrapper outside application code",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-14",
+    "description": "Saving with 2-second QA latency",
+    "expected": "Prevent ordinary duplicate submissions",
+    "actual": "Saving... button isEnabled=false; exactly one QA Slow Save row in SQLite",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-15",
+    "description": "Real backend outage",
+    "expected": "Error without misleading empty-state assertion",
+    "actual": "Failed to fetch AND No incidents reported yet. shown together; actual stored records existed",
+    "status": "FAIL"
+  },
+  {
+    "id": "UI-16",
+    "description": "Failed create (QA 503)",
+    "expected": "Useful error visible within form; no write",
+    "actual": "QA simulated API unavailable text outside dialog; dialog remained open; record not inserted",
+    "status": "FAIL"
+  },
+  {
+    "id": "UI-17",
+    "description": "Failed update (QA 503)",
+    "expected": "Useful error visible within form; no write",
+    "actual": "QA simulated API unavailable outside dialog; record unchanged; dialog remained open",
+    "status": "FAIL"
+  },
+  {
+    "id": "UI-18",
+    "description": "Failed delete (QA 503)",
+    "expected": "Visible error; retain record",
+    "actual": "QA simulated API unavailable shown; #3 retained until successful retry",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-19",
+    "description": "Desktop 1440 x 900",
+    "expected": "Usable register and controls without page overflow",
+    "actual": "documentElement.scrollWidth=1440; viewport=1440; rows/actions and form usable",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-20",
+    "description": "Tablet 768 x 1024",
+    "expected": "Usable form",
+    "actual": "Two-column form, visible labelled controls, aligned Cancel/Save; screenshot inspected",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-21",
+    "description": "Mobile 390 x 844",
+    "expected": "Usable form and table access",
+    "actual": "One-column scrollable modal; Cancel/Save reachable; register has horizontal table scrollbar; screenshot inspected",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-22",
+    "description": "Modal initial keyboard focus",
+    "expected": "Move focus into modal",
+    "actual": "document.activeElement remained + Add incident outside role=dialog",
+    "status": "FAIL"
+  },
+  {
+    "id": "UI-23",
+    "description": "Modal focus confinement and name",
+    "expected": "Trap focus and expose accessible name",
+    "actual": "Shift+Tab on Close moved focus to underlying Delete; aria-label and aria-labelledby both null",
+    "status": "FAIL"
+  },
+  {
+    "id": "UI-24",
+    "description": "Escape dismissal",
+    "expected": "Escape closes modal",
+    "actual": "Close dialog locator press(Escape) dismissed dialog; no submission",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-25",
+    "description": "Mobile navigation labels",
+    "expected": "Meaningful accessible button names at mobile size",
+    "actual": "DOM snapshot exposed buttons only as symbols: \u25a6, \u2316, \u2667, \u2b21, \u2261; source hides text and provides no aria-label/title",
+    "status": "FAIL"
+  },
+  {
+    "id": "UI-26",
+    "description": "Long spaced description",
+    "expected": "Readable wrapping",
+    "actual": "1500-character spaced LONG text wrapped; paragraph width=scrollWidth=854",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-27",
+    "description": "Long unbroken description",
+    "expected": "Readable without horizontal overflow",
+    "actual": "400 Z characters: paragraph clientWidth=854, scrollWidth=2738; modal gained horizontal scrolling",
+    "status": "FAIL"
+  },
+  {
+    "id": "UI-28",
+    "description": "Stored HTML/XSS in details",
+    "expected": "Render as text without executing markup",
+    "actual": "Literal <img src=x onerror=alert(1)> displayed; imgsInDialog=0; no alert dialog",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-29",
+    "description": "Header New report persistence",
+    "expected": "New incident saved to same persistent register",
+    "actual": "QA Global Lost Report returned success toast; absent from register and SQLite; disappeared on refresh",
+    "status": "FAIL"
+  },
+  {
+    "id": "UI-30",
+    "description": "Reported timestamp stability",
+    "expected": "Same displayed instant across refresh",
+    "actual": "Browser-created #1 initially 12:38:52 PM; after GET/reload 7:08:52 AM, same date; UTC suffix lost",
+    "status": "FAIL"
+  },
+  {
+    "id": "UI-31",
+    "description": "Refresh / navigate away and return",
+    "expected": "Persistent records reload",
+    "actual": "QA API Gampaha appeared after refresh; QA API Updated appeared after API edit/restart; navigation reloaded register",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-32",
+    "description": "Production console",
+    "expected": "No unexpected app errors in normal workflows",
+    "actual": "No application-origin console errors captured; two unrelated Zotero extension errors excluded; expected fault responses were deliberate",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-33",
+    "description": "Development startup and API",
+    "expected": "Development server starts and renders QA API data",
+    "actual": "Disposable source copy served on 3101; GET / 200; register showed #1 and #2; dev error/warn log empty",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-34",
+    "description": "Prototype source comparison",
+    "expected": "Preserve approved light design language",
+    "actual": "Compared final Clean light theme overrides, sidebar/cards/teal buttons, scrollable table and responsive form rules with screenshots of running UI; broad visual language preserved",
+    "status": "PASS"
+  },
+  {
+    "id": "UI-35",
+    "description": "Direct browser rendering of prototype file",
+    "expected": "Open reference for side-by-side visual inspection",
+    "actual": "Browser policy rejected file: protocol; no bypass attempted; source comparison performed",
+    "status": "BLOCKED"
+  },
+  {
+    "id": "UI-36",
+    "description": "Missing optional description",
+    "expected": "Readable fallback",
+    "actual": "QA Slow Save created with empty description; API accepts optional description; fallback rendering code inspected, not separately opened in browser",
+    "status": "NOT TESTED"
+  },
+  {
+    "id": "UI-37",
+    "description": "Dialog backdrop dismissal",
+    "expected": "Close without submitting",
+    "actual": "Escape, Cancel and Close executed; outside-backdrop click not executed",
+    "status": "NOT TESTED"
+  },
+  {
+    "id": "UI-38",
+    "description": "Post-delete restart in browser",
+    "expected": "Deleted records remain absent",
+    "actual": "After actual API process restart, register showed No incidents reported yet.; live HTTP response 200 []",
+    "status": "PASS"
+  }
+]

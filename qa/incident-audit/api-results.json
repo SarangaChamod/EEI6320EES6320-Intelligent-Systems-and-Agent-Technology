@@ -1,0 +1,5378 @@
+[
+  {
+    "id": "GET-01",
+    "description": "Empty incident list",
+    "expected": "HTTP 200",
+    "actual": {
+      "method": "GET",
+      "path": "/api/incidents",
+      "request": null,
+      "code": 200,
+      "response": []
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DIST-01",
+    "description": "District list",
+    "expected": "HTTP 200",
+    "actual": {
+      "method": "GET",
+      "path": "/api/districts",
+      "request": null,
+      "code": 200,
+      "response": [
+        {
+          "id": 1,
+          "name": "Colombo",
+          "province": "Western"
+        },
+        {
+          "id": 2,
+          "name": "Gampaha",
+          "province": "Western"
+        },
+        {
+          "id": 3,
+          "name": "Kalutara",
+          "province": "Western"
+        },
+        {
+          "id": 4,
+          "name": "Kegalle",
+          "province": "Sabaragamuwa"
+        },
+        {
+          "id": 5,
+          "name": "Ratnapura",
+          "province": "Sabaragamuwa"
+        }
+      ]
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "POST-01",
+    "description": "Create all fields",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 1,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:10.054909Z",
+        "created_at": "2026-12-12T07:04:10",
+        "updated_at": "2026-12-12T07:04:10"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "POST-02",
+    "description": "Minimum valid fields",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "affected_population": 350,
+        "severity": "High"
+      },
+      "code": 201,
+      "response": {
+        "title": "Flood incident at QA Ragama",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": null,
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 0,
+        "vulnerable_people": 0,
+        "status": "Open",
+        "id": 2,
+        "risk_score": 49.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:10.160045Z",
+        "created_at": "2026-12-12T07:04:10",
+        "updated_at": "2026-12-12T07:04:10"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "REQ-disaster_type",
+    "description": "Omit required disaster_type",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "disaster_type"
+            ],
+            "msg": "Field required",
+            "input": {
+              "title": "QA flood",
+              "district_id": 1,
+              "location": "QA Ragama",
+              "description": "QA description",
+              "affected_population": 350,
+              "severity": "High",
+              "medical_needs": 4,
+              "vulnerable_people": 12,
+              "status": "Open"
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "REQ-district_id",
+    "description": "Omit required district_id",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "district_id"
+            ],
+            "msg": "Field required",
+            "input": {
+              "title": "QA flood",
+              "disaster_type": "Flood",
+              "location": "QA Ragama",
+              "description": "QA description",
+              "affected_population": 350,
+              "severity": "High",
+              "medical_needs": 4,
+              "vulnerable_people": 12,
+              "status": "Open"
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "REQ-location",
+    "description": "Omit required location",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "location"
+            ],
+            "msg": "Field required",
+            "input": {
+              "title": "QA flood",
+              "disaster_type": "Flood",
+              "district_id": 1,
+              "description": "QA description",
+              "affected_population": 350,
+              "severity": "High",
+              "medical_needs": 4,
+              "vulnerable_people": 12,
+              "status": "Open"
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "REQ-affected_population",
+    "description": "Omit required affected_population",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "affected_population"
+            ],
+            "msg": "Field required",
+            "input": {
+              "title": "QA flood",
+              "disaster_type": "Flood",
+              "district_id": 1,
+              "location": "QA Ragama",
+              "description": "QA description",
+              "severity": "High",
+              "medical_needs": 4,
+              "vulnerable_people": 12,
+              "status": "Open"
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "REQ-severity",
+    "description": "Omit required severity",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "title": "QA flood",
+              "disaster_type": "Flood",
+              "district_id": 1,
+              "location": "QA Ragama",
+              "description": "QA description",
+              "affected_population": 350,
+              "medical_needs": 4,
+              "vulnerable_people": 12,
+              "status": "Open"
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-disaster_type-empty",
+    "description": "disaster_type receives empty",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_short",
+            "loc": [
+              "body",
+              "disaster_type"
+            ],
+            "msg": "String should have at least 1 character",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-disaster_type-blank",
+    "description": "disaster_type receives blank",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "   ",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "value_error",
+            "loc": [
+              "body",
+              "disaster_type"
+            ],
+            "msg": "Value error, must not be blank",
+            "input": "   ",
+            "ctx": {
+              "error": {}
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-disaster_type-null",
+    "description": "disaster_type receives null",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": null,
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "disaster_type"
+            ],
+            "msg": "Input should be a valid string",
+            "input": null
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-disaster_type-object",
+    "description": "disaster_type receives object",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": {},
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "disaster_type"
+            ],
+            "msg": "Input should be a valid string",
+            "input": {}
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-disaster_type-array",
+    "description": "disaster_type receives array",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": [],
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "disaster_type"
+            ],
+            "msg": "Input should be a valid string",
+            "input": []
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-location-empty",
+    "description": "location receives empty",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_short",
+            "loc": [
+              "body",
+              "location"
+            ],
+            "msg": "String should have at least 1 character",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-location-blank",
+    "description": "location receives blank",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "   ",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "value_error",
+            "loc": [
+              "body",
+              "location"
+            ],
+            "msg": "Value error, must not be blank",
+            "input": "   ",
+            "ctx": {
+              "error": {}
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-location-null",
+    "description": "location receives null",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": null,
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "location"
+            ],
+            "msg": "Input should be a valid string",
+            "input": null
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-location-object",
+    "description": "location receives object",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": {},
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "location"
+            ],
+            "msg": "Input should be a valid string",
+            "input": {}
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-location-array",
+    "description": "location receives array",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": [],
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "location"
+            ],
+            "msg": "Input should be a valid string",
+            "input": []
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-severity-empty",
+    "description": "severity receives empty",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "enum",
+            "loc": [
+              "body",
+              "severity"
+            ],
+            "msg": "Input should be 'Critical', 'High', 'Medium' or 'Low'",
+            "input": "",
+            "ctx": {
+              "expected": "'Critical', 'High', 'Medium' or 'Low'"
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-severity-blank",
+    "description": "severity receives blank",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "   ",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "enum",
+            "loc": [
+              "body",
+              "severity"
+            ],
+            "msg": "Input should be 'Critical', 'High', 'Medium' or 'Low'",
+            "input": "   ",
+            "ctx": {
+              "expected": "'Critical', 'High', 'Medium' or 'Low'"
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-severity-null",
+    "description": "severity receives null",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": null,
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "enum",
+            "loc": [
+              "body",
+              "severity"
+            ],
+            "msg": "Input should be 'Critical', 'High', 'Medium' or 'Low'",
+            "input": null,
+            "ctx": {
+              "expected": "'Critical', 'High', 'Medium' or 'Low'"
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-severity-object",
+    "description": "severity receives object",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": {},
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "enum",
+            "loc": [
+              "body",
+              "severity"
+            ],
+            "msg": "Input should be 'Critical', 'High', 'Medium' or 'Low'",
+            "input": {},
+            "ctx": {
+              "expected": "'Critical', 'High', 'Medium' or 'Low'"
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-severity-array",
+    "description": "severity receives array",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": [],
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "enum",
+            "loc": [
+              "body",
+              "severity"
+            ],
+            "msg": "Input should be 'Critical', 'High', 'Medium' or 'Low'",
+            "input": [],
+            "ctx": {
+              "expected": "'Critical', 'High', 'Medium' or 'Low'"
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-district_id-empty",
+    "description": "district_id receives empty",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": "",
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "body",
+              "district_id"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": ""
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-district_id-blank",
+    "description": "district_id receives blank",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": "   ",
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "body",
+              "district_id"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "   "
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-district_id-null",
+    "description": "district_id receives null",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": null,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "district_id"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-district_id-object",
+    "description": "district_id receives object",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": {},
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "district_id"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": {}
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-district_id-array",
+    "description": "district_id receives array",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": [],
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "district_id"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": []
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-affected_population-empty",
+    "description": "affected_population receives empty",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": "",
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "body",
+              "affected_population"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": ""
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-affected_population-blank",
+    "description": "affected_population receives blank",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": "   ",
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "body",
+              "affected_population"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "   "
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-affected_population-null",
+    "description": "affected_population receives null",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": null,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "affected_population"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-affected_population-object",
+    "description": "affected_population receives object",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": {},
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "affected_population"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": {}
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-affected_population-array",
+    "description": "affected_population receives array",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": [],
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "affected_population"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": []
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-medical_needs-empty",
+    "description": "medical_needs receives empty",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": "",
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "body",
+              "medical_needs"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": ""
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-medical_needs-blank",
+    "description": "medical_needs receives blank",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": "   ",
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "body",
+              "medical_needs"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "   "
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-medical_needs-null",
+    "description": "medical_needs receives null",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": null,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "medical_needs"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-medical_needs-object",
+    "description": "medical_needs receives object",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": {},
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "medical_needs"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": {}
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-medical_needs-array",
+    "description": "medical_needs receives array",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": [],
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "medical_needs"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": []
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-vulnerable_people-empty",
+    "description": "vulnerable_people receives empty",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": "",
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "body",
+              "vulnerable_people"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": ""
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-vulnerable_people-blank",
+    "description": "vulnerable_people receives blank",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": "   ",
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "body",
+              "vulnerable_people"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "   "
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-vulnerable_people-null",
+    "description": "vulnerable_people receives null",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": null,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "vulnerable_people"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-vulnerable_people-object",
+    "description": "vulnerable_people receives object",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": {},
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "vulnerable_people"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": {}
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TYPE-vulnerable_people-array",
+    "description": "vulnerable_people receives array",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": [],
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "vulnerable_people"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": []
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "BOUND-disaster_type-AlienAttack",
+    "description": "disaster_type boundary AlienAttack",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "AlienAttack",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "AlienAttack",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 3,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:10.535009Z",
+        "created_at": "2026-12-12T07:04:10",
+        "updated_at": "2026-12-12T07:04:10"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "BOUND-disaster_type-flood",
+    "description": "disaster_type boundary flood",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 4,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:10.626994Z",
+        "created_at": "2026-12-12T07:04:10",
+        "updated_at": "2026-12-12T07:04:10"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "BOUND-district_id-0",
+    "description": "district_id boundary 0",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 0,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than",
+            "loc": [
+              "body",
+              "district_id"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": 0,
+            "ctx": {
+              "gt": 0
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "BOUND-district_id--1",
+    "description": "district_id boundary -1",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": -1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than",
+            "loc": [
+              "body",
+              "district_id"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": -1,
+            "ctx": {
+              "gt": 0
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "BOUND-district_id-999999",
+    "description": "district_id boundary 999999",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 999999,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": "district_id does not reference an existing district"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "BOUND-affected_population--1",
+    "description": "affected_population boundary -1",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": -1,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "affected_population"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "BOUND-affected_population-0",
+    "description": "affected_population boundary 0",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 0,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 0,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 5,
+        "risk_score": 51.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:10.737432Z",
+        "created_at": "2026-12-12T07:04:10",
+        "updated_at": "2026-12-12T07:04:10"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "BOUND-affected_population-1000000000000000000000000000000",
+    "description": "affected_population boundary 1000000000000000000000000000000",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 1000000000000000000000000000000,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 500,
+      "response": {
+        "detail": "Internal server error"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "BOUND-affected_population-9223372036854775807",
+    "description": "affected_population boundary 9223372036854775807",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 9223372036854775807,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 9223372036854775807,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 6,
+        "risk_score": 69.0,
+        "priority_level": "High",
+        "reported_at": "2026-12-12T07:04:11.206069Z",
+        "created_at": "2026-12-12T07:04:11",
+        "updated_at": "2026-12-12T07:04:11"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "BOUND-severity-Extreme",
+    "description": "severity boundary Extreme",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "Extreme",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "enum",
+            "loc": [
+              "body",
+              "severity"
+            ],
+            "msg": "Input should be 'Critical', 'High', 'Medium' or 'Low'",
+            "input": "Extreme",
+            "ctx": {
+              "expected": "'Critical', 'High', 'Medium' or 'Low'"
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "BOUND-severity-high",
+    "description": "severity boundary high",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "high",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "enum",
+            "loc": [
+              "body",
+              "severity"
+            ],
+            "msg": "Input should be 'Critical', 'High', 'Medium' or 'Low'",
+            "input": "high",
+            "ctx": {
+              "expected": "'Critical', 'High', 'Medium' or 'Low'"
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "BOUND-medical_needs--1",
+    "description": "medical_needs boundary -1",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": -1,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "medical_needs"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "BOUND-vulnerable_people--1",
+    "description": "vulnerable_people boundary -1",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": -1,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "vulnerable_people"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "BOUND-status-Unknown",
+    "description": "status boundary Unknown",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Unknown"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "enum",
+            "loc": [
+              "body",
+              "status"
+            ],
+            "msg": "Input should be 'Open', 'Assessing', 'Responding' or 'Resolved'",
+            "input": "Unknown",
+            "ctx": {
+              "expected": "'Open', 'Assessing', 'Responding' or 'Resolved'"
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "COERCE-district_id-boolean",
+    "description": "district_id strict type boolean",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": true,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 7,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:11.353280Z",
+        "created_at": "2026-12-12T07:04:11",
+        "updated_at": "2026-12-12T07:04:11"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "COERCE-district_id-numeric-string",
+    "description": "district_id strict type numeric-string",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": "2",
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 2,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 8,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:11.445254Z",
+        "created_at": "2026-12-12T07:04:11",
+        "updated_at": "2026-12-12T07:04:11"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "COERCE-district_id-fraction",
+    "description": "district_id strict type fraction",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1.5,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_from_float",
+            "loc": [
+              "body",
+              "district_id"
+            ],
+            "msg": "Input should be a valid integer, got a number with a fractional part",
+            "input": 1.5
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "COERCE-affected_population-boolean",
+    "description": "affected_population strict type boolean",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": true,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 1,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 9,
+        "risk_score": 51.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:11.538834Z",
+        "created_at": "2026-12-12T07:04:11",
+        "updated_at": "2026-12-12T07:04:11"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "COERCE-affected_population-numeric-string",
+    "description": "affected_population strict type numeric-string",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": "2",
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 2,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 10,
+        "risk_score": 51.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:11.627097Z",
+        "created_at": "2026-12-12T07:04:11",
+        "updated_at": "2026-12-12T07:04:11"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "COERCE-affected_population-fraction",
+    "description": "affected_population strict type fraction",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 1.5,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_from_float",
+            "loc": [
+              "body",
+              "affected_population"
+            ],
+            "msg": "Input should be a valid integer, got a number with a fractional part",
+            "input": 1.5
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "COERCE-medical_needs-boolean",
+    "description": "medical_needs strict type boolean",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": true,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 1,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 11,
+        "risk_score": 51.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:11.754411Z",
+        "created_at": "2026-12-12T07:04:11",
+        "updated_at": "2026-12-12T07:04:11"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "COERCE-medical_needs-numeric-string",
+    "description": "medical_needs strict type numeric-string",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": "2",
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 2,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 12,
+        "risk_score": 53.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:11.910891Z",
+        "created_at": "2026-12-12T07:04:11",
+        "updated_at": "2026-12-12T07:04:11"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "COERCE-medical_needs-fraction",
+    "description": "medical_needs strict type fraction",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 1.5,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_from_float",
+            "loc": [
+              "body",
+              "medical_needs"
+            ],
+            "msg": "Input should be a valid integer, got a number with a fractional part",
+            "input": 1.5
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "COERCE-vulnerable_people-boolean",
+    "description": "vulnerable_people strict type boolean",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": true,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 1,
+        "status": "Open",
+        "id": 13,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:12.012112Z",
+        "created_at": "2026-12-12T07:04:12",
+        "updated_at": "2026-12-12T07:04:12"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "COERCE-vulnerable_people-numeric-string",
+    "description": "vulnerable_people strict type numeric-string",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": "2",
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 2,
+        "status": "Open",
+        "id": 14,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:12.100054Z",
+        "created_at": "2026-12-12T07:04:12",
+        "updated_at": "2026-12-12T07:04:12"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "COERCE-vulnerable_people-fraction",
+    "description": "vulnerable_people strict type fraction",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 1.5,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_from_float",
+            "loc": [
+              "body",
+              "vulnerable_people"
+            ],
+            "msg": "Input should be a valid integer, got a number with a fractional part",
+            "input": 1.5
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "LEN-title",
+    "description": "title over declared maximum",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_long",
+            "loc": [
+              "body",
+              "title"
+            ],
+            "msg": "String should have at most 200 characters",
+            "input": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            "ctx": {
+              "max_length": 200
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "LEN-disaster_type",
+    "description": "disaster_type over declared maximum",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_long",
+            "loc": [
+              "body",
+              "disaster_type"
+            ],
+            "msg": "String should have at most 50 characters",
+            "input": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            "ctx": {
+              "max_length": 50
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "LEN-location",
+    "description": "location over declared maximum",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_long",
+            "loc": [
+              "body",
+              "location"
+            ],
+            "msg": "String should have at most 255 characters",
+            "input": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            "ctx": {
+              "max_length": 255
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "LEN-description",
+    "description": "Bounded 10KB description (no specified maximum)",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 15,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:12.220488Z",
+        "created_at": "2026-12-12T07:04:12",
+        "updated_at": "2026-12-12T07:04:12"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "OPTIONAL-title-empty",
+    "description": "Optional title empty",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "Flood incident at QA Ragama",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 16,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:12.315015Z",
+        "created_at": "2026-12-12T07:04:12",
+        "updated_at": "2026-12-12T07:04:12"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "OPTIONAL-title-blank",
+    "description": "Optional title blank",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "   ",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "   ",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 17,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:12.412410Z",
+        "created_at": "2026-12-12T07:04:12",
+        "updated_at": "2026-12-12T07:04:12"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "OPTIONAL-title-null",
+    "description": "Optional title null",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": null,
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "Flood incident at QA Ragama",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 18,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:12.517001Z",
+        "created_at": "2026-12-12T07:04:12",
+        "updated_at": "2026-12-12T07:04:12"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "OPTIONAL-description-empty",
+    "description": "Optional description empty",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 19,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:12.604758Z",
+        "created_at": "2026-12-12T07:04:12",
+        "updated_at": "2026-12-12T07:04:12"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "OPTIONAL-description-blank",
+    "description": "Optional description blank",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "   ",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "   ",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 20,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:12.702393Z",
+        "created_at": "2026-12-12T07:04:12",
+        "updated_at": "2026-12-12T07:04:12"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "OPTIONAL-description-null",
+    "description": "Optional description null",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": null,
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": null,
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 21,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:12.841340Z",
+        "created_at": "2026-12-12T07:04:12",
+        "updated_at": "2026-12-12T07:04:12"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "OPTIONAL-medical",
+    "description": "Missing medical defaults zero",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 0,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 22,
+        "risk_score": 49.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:12.956755Z",
+        "created_at": "2026-12-12T07:04:12",
+        "updated_at": "2026-12-12T07:04:12"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "MASS-01",
+    "description": "Extra fields and protected-field mass assignment",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 999,
+        "risk_score": 100,
+        "priority_level": "Critical",
+        "created_at": "2000-01-01",
+        "unexpected": "QA"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 23,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:13.054627Z",
+        "created_at": "2026-12-12T07:04:13",
+        "updated_at": "2026-12-12T07:04:13"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "JSON-01",
+    "description": "Malformed JSON",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": null,
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              1
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting property name enclosed in double quotes"
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "JSON-02",
+    "description": "Wrong content type",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": null,
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": "{\"title\": \"QA flood\", \"disaster_type\": \"Flood\", \"district_id\": 1, \"location\": \"QA Ragama\", \"description\": \"QA description\", \"affected_population\": 350, \"severity\": \"High\", \"medical_needs\": 4, \"vulnerable_people\": 12, \"status\": \"Open\"}"
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "JSON-03",
+    "description": "Whole null payload",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": null,
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": null
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DUP-01",
+    "description": "First duplicate request",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 24,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:13.216984Z",
+        "created_at": "2026-12-12T07:04:13",
+        "updated_at": "2026-12-12T07:04:13"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DUP-02",
+    "description": "Repeated identical request",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 25,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:13.312204Z",
+        "created_at": "2026-12-12T07:04:13",
+        "updated_at": "2026-12-12T07:04:13"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DUP-03",
+    "description": "Duplicate behaviour observation",
+    "expected": "Document whether IDs differ",
+    "actual": {
+      "first_id": 24,
+      "second_id": 25,
+      "duplicates_created": true
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "GET-02",
+    "description": "List populated incidents",
+    "expected": "HTTP 200",
+    "actual": {
+      "method": "GET",
+      "path": "/api/incidents",
+      "request": null,
+      "code": 200,
+      "response": [
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 25,
+          "risk_score": 57.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:13.312204",
+          "created_at": "2026-12-12T07:04:13",
+          "updated_at": "2026-12-12T07:04:13"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 24,
+          "risk_score": 57.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:13.216984",
+          "created_at": "2026-12-12T07:04:13",
+          "updated_at": "2026-12-12T07:04:13"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 23,
+          "risk_score": 57.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:13.054627",
+          "created_at": "2026-12-12T07:04:13",
+          "updated_at": "2026-12-12T07:04:13"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 0,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 22,
+          "risk_score": 49.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:12.956755",
+          "created_at": "2026-12-12T07:04:12",
+          "updated_at": "2026-12-12T07:04:12"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": null,
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 21,
+          "risk_score": 57.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:12.841340",
+          "created_at": "2026-12-12T07:04:12",
+          "updated_at": "2026-12-12T07:04:12"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "   ",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 20,
+          "risk_score": 57.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:12.702393",
+          "created_at": "2026-12-12T07:04:12",
+          "updated_at": "2026-12-12T07:04:12"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 19,
+          "risk_score": 57.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:12.604758",
+          "created_at": "2026-12-12T07:04:12",
+          "updated_at": "2026-12-12T07:04:12"
+        },
+        {
+          "title": "Flood incident at QA Ragama",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 18,
+          "risk_score": 57.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:12.517001",
+          "created_at": "2026-12-12T07:04:12",
+          "updated_at": "2026-12-12T07:04:12"
+        },
+        {
+          "title": "   ",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 17,
+          "risk_score": 57.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:12.412410",
+          "created_at": "2026-12-12T07:04:12",
+          "updated_at": "2026-12-12T07:04:12"
+        },
+        {
+          "title": "Flood incident at QA Ragama",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 16,
+          "risk_score": 57.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:12.315015",
+          "created_at": "2026-12-12T07:04:12",
+          "updated_at": "2026-12-12T07:04:12"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 15,
+          "risk_score": 57.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:12.220488",
+          "created_at": "2026-12-12T07:04:12",
+          "updated_at": "2026-12-12T07:04:12"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 2,
+          "status": "Open",
+          "id": 14,
+          "risk_score": 57.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:12.100054",
+          "created_at": "2026-12-12T07:04:12",
+          "updated_at": "2026-12-12T07:04:12"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 1,
+          "status": "Open",
+          "id": 13,
+          "risk_score": 57.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:12.012112",
+          "created_at": "2026-12-12T07:04:12",
+          "updated_at": "2026-12-12T07:04:12"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 2,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 12,
+          "risk_score": 53.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:11.910891",
+          "created_at": "2026-12-12T07:04:11",
+          "updated_at": "2026-12-12T07:04:11"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 1,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 11,
+          "risk_score": 51.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:11.754411",
+          "created_at": "2026-12-12T07:04:11",
+          "updated_at": "2026-12-12T07:04:11"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 2,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 10,
+          "risk_score": 51.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:11.627097",
+          "created_at": "2026-12-12T07:04:11",
+          "updated_at": "2026-12-12T07:04:11"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 1,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 9,
+          "risk_score": 51.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:11.538834",
+          "created_at": "2026-12-12T07:04:11",
+          "updated_at": "2026-12-12T07:04:11"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 2,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 8,
+          "risk_score": 57.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:11.445254",
+          "created_at": "2026-12-12T07:04:11",
+          "updated_at": "2026-12-12T07:04:11"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 7,
+          "risk_score": 57.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:11.353280",
+          "created_at": "2026-12-12T07:04:11",
+          "updated_at": "2026-12-12T07:04:11"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 9223372036854775807,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 6,
+          "risk_score": 69.0,
+          "priority_level": "High",
+          "reported_at": "2026-12-12T07:04:11.206069",
+          "created_at": "2026-12-12T07:04:11",
+          "updated_at": "2026-12-12T07:04:11"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 0,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 5,
+          "risk_score": 51.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:10.737432",
+          "created_at": "2026-12-12T07:04:10",
+          "updated_at": "2026-12-12T07:04:10"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 4,
+          "risk_score": 57.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:10.626994",
+          "created_at": "2026-12-12T07:04:10",
+          "updated_at": "2026-12-12T07:04:10"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "AlienAttack",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 3,
+          "risk_score": 57.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:10.535009",
+          "created_at": "2026-12-12T07:04:10",
+          "updated_at": "2026-12-12T07:04:10"
+        },
+        {
+          "title": "Flood incident at QA Ragama",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": null,
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 0,
+          "vulnerable_people": 0,
+          "status": "Open",
+          "id": 2,
+          "risk_score": 49.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:10.160045",
+          "created_at": "2026-12-12T07:04:10",
+          "updated_at": "2026-12-12T07:04:10"
+        },
+        {
+          "title": "QA flood",
+          "disaster_type": "Flood",
+          "district_id": 1,
+          "location": "QA Ragama",
+          "description": "QA description",
+          "affected_population": 350,
+          "severity": "High",
+          "medical_needs": 4,
+          "vulnerable_people": 12,
+          "status": "Open",
+          "id": 1,
+          "risk_score": 57.0,
+          "priority_level": "Medium",
+          "reported_at": "2026-12-12T07:04:10.054909",
+          "created_at": "2026-12-12T07:04:10",
+          "updated_at": "2026-12-12T07:04:10"
+        }
+      ]
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "GET-03",
+    "description": "Retrieve existing incident",
+    "expected": "HTTP 200",
+    "actual": {
+      "method": "GET",
+      "path": "/api/incidents/1",
+      "request": null,
+      "code": 200,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 1,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:10.054909",
+        "created_at": "2026-12-12T07:04:10",
+        "updated_at": "2026-12-12T07:04:10"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "GET-ID-999999",
+    "description": "Invalid or absent ID 999999",
+    "expected": "HTTP 404",
+    "actual": {
+      "method": "GET",
+      "path": "/api/incidents/999999",
+      "request": null,
+      "code": 404,
+      "response": {
+        "detail": "Incident not found"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "GET-ID--1",
+    "description": "Invalid or absent ID -1",
+    "expected": "HTTP 404",
+    "actual": {
+      "method": "GET",
+      "path": "/api/incidents/-1",
+      "request": null,
+      "code": 404,
+      "response": {
+        "detail": "Incident not found"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "GET-ID-0",
+    "description": "Invalid or absent ID 0",
+    "expected": "HTTP 404",
+    "actual": {
+      "method": "GET",
+      "path": "/api/incidents/0",
+      "request": null,
+      "code": 404,
+      "response": {
+        "detail": "Incident not found"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "GET-ID-abc",
+    "description": "Invalid or absent ID abc",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "GET",
+      "path": "/api/incidents/abc",
+      "request": null,
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "path",
+              "incident_id"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "abc"
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "GET-ID-1.5",
+    "description": "Invalid or absent ID 1.5",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "GET",
+      "path": "/api/incidents/1.5",
+      "request": null,
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "path",
+              "incident_id"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "1.5"
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "GET-ID-1%20OR%201=1",
+    "description": "Invalid or absent ID 1%20OR%201=1",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "GET",
+      "path": "/api/incidents/1%20OR%201=1",
+      "request": null,
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "path",
+              "incident_id"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "1 OR 1=1"
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "GET-ID-999999999999999999999999999999",
+    "description": "Invalid or absent ID 999999999999999999999999999999",
+    "expected": "HTTP 404",
+    "actual": {
+      "method": "GET",
+      "path": "/api/incidents/999999999999999999999999999999",
+      "request": null,
+      "code": 500,
+      "response": {
+        "detail": "Internal server error"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "PUT-01",
+    "description": "Update every editable field",
+    "expected": "HTTP 200",
+    "actual": {
+      "method": "PUT",
+      "path": "/api/incidents/1",
+      "request": {
+        "title": "QA updated",
+        "disaster_type": "Flood",
+        "district_id": 2,
+        "location": "QA Kelaniya",
+        "description": "Changed",
+        "affected_population": 500,
+        "severity": "Critical",
+        "medical_needs": 8,
+        "vulnerable_people": 20,
+        "status": "Responding"
+      },
+      "code": 200,
+      "response": {
+        "title": "QA updated",
+        "disaster_type": "Flood",
+        "district_id": 2,
+        "location": "QA Kelaniya",
+        "description": "Changed",
+        "affected_population": 500,
+        "severity": "Critical",
+        "medical_needs": 8,
+        "vulnerable_people": 20,
+        "status": "Responding",
+        "id": 1,
+        "risk_score": 79.0,
+        "priority_level": "High",
+        "reported_at": "2026-12-12T07:04:10.054909",
+        "created_at": "2026-12-12T07:04:10",
+        "updated_at": "2026-12-12T07:04:13.537188Z"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "PUT-02",
+    "description": "Single-field update preserves omitted fields",
+    "expected": "HTTP 200",
+    "actual": {
+      "method": "PUT",
+      "path": "/api/incidents/1",
+      "request": {
+        "location": "QA partial"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "disaster_type"
+            ],
+            "msg": "Field required",
+            "input": {
+              "location": "QA partial"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "district_id"
+            ],
+            "msg": "Field required",
+            "input": {
+              "location": "QA partial"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "affected_population"
+            ],
+            "msg": "Field required",
+            "input": {
+              "location": "QA partial"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "location": "QA partial"
+            }
+          }
+        ]
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "PUT-03",
+    "description": "Partial update data integrity",
+    "expected": "Omitted fields remain unchanged",
+    "actual": {
+      "unchanged": true,
+      "location": "QA Kelaniya"
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "PUT-BAD-district_id999999",
+    "description": "Reject invalid update district_id",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "PUT",
+      "path": "/api/incidents/1",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 999999,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": "district_id does not reference an existing district"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "PUT-BAD-severityExtreme",
+    "description": "Reject invalid update severity",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "PUT",
+      "path": "/api/incidents/1",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "Extreme",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "enum",
+            "loc": [
+              "body",
+              "severity"
+            ],
+            "msg": "Input should be 'Critical', 'High', 'Medium' or 'Low'",
+            "input": "Extreme",
+            "ctx": {
+              "expected": "'Critical', 'High', 'Medium' or 'Low'"
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "PUT-BAD-affected_population-1",
+    "description": "Reject invalid update affected_population",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "PUT",
+      "path": "/api/incidents/1",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": -1,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "affected_population"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "PUT-BAD-location",
+    "description": "Reject invalid update location",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "PUT",
+      "path": "/api/incidents/1",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_short",
+            "loc": [
+              "body",
+              "location"
+            ],
+            "msg": "String should have at least 1 character",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "PUT-BAD-locationNone",
+    "description": "Reject invalid update location",
+    "expected": "HTTP 422",
+    "actual": {
+      "method": "PUT",
+      "path": "/api/incidents/1",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": null,
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "location"
+            ],
+            "msg": "Input should be a valid string",
+            "input": null
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "PUT-404",
+    "description": "Update missing incident",
+    "expected": "HTTP 404",
+    "actual": {
+      "method": "PUT",
+      "path": "/api/incidents/999999",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 404,
+      "response": {
+        "detail": "Incident not found"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "PUT-04",
+    "description": "Valid update retains ID and timestamps",
+    "expected": "HTTP 200",
+    "actual": {
+      "method": "PUT",
+      "path": "/api/incidents/1",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA persistent update",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 200,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA persistent update",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 1,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:10.054909",
+        "created_at": "2026-12-12T07:04:10",
+        "updated_at": "2026-12-12T07:04:13.724307Z"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TIME-01",
+    "description": "ID and timestamps",
+    "expected": "ID retained; updated changes; created preserved",
+    "actual": {
+      "before": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA Ragama",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 1,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:10.054909Z",
+        "created_at": "2026-12-12T07:04:10",
+        "updated_at": "2026-12-12T07:04:10"
+      },
+      "after": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA persistent update",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 1,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:10.054909",
+        "created_at": "2026-12-12T07:04:10",
+        "updated_at": "2026-12-12T07:04:13.724307Z"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "TIME-02",
+    "description": "Timestamp timezone consistency",
+    "expected": "All API timestamps explicitly identify UTC",
+    "actual": {
+      "reported_at": "2026-12-12T07:04:10.054909",
+      "created_at": "2026-12-12T07:04:10",
+      "updated_at": "2026-12-12T07:04:13.724307Z"
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "SEC-sql",
+    "description": "Store safe probe sql",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA'; DROP TABLE incidents; --",
+        "description": "QA'; DROP TABLE incidents; --",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA'; DROP TABLE incidents; --",
+        "description": "QA'; DROP TABLE incidents; --",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 26,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:13.815273Z",
+        "created_at": "2026-12-12T07:04:13",
+        "updated_at": "2026-12-12T07:04:13"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "SEC-roundtrip-sql",
+    "description": "Injection stored as literal text",
+    "expected": "Exact text roundtrips; table intact",
+    "actual": {
+      "location": "QA'; DROP TABLE incidents; --",
+      "list_code": 200
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "SEC-html",
+    "description": "Store safe probe html",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "<b>QA bold</b>",
+        "description": "<b>QA bold</b>",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "<b>QA bold</b>",
+        "description": "<b>QA bold</b>",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 27,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:13.929139Z",
+        "created_at": "2026-12-12T07:04:13",
+        "updated_at": "2026-12-12T07:04:13"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "SEC-roundtrip-html",
+    "description": "Injection stored as literal text",
+    "expected": "Exact text roundtrips; table intact",
+    "actual": {
+      "location": "<b>QA bold</b>",
+      "list_code": 200
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "SEC-xss",
+    "description": "Store safe probe xss",
+    "expected": "HTTP 201",
+    "actual": {
+      "method": "POST",
+      "path": "/api/incidents",
+      "request": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "<img src=x onerror=\"window.__qa_xss=1\">",
+        "description": "<img src=x onerror=\"window.__qa_xss=1\">",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open"
+      },
+      "code": 201,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "<img src=x onerror=\"window.__qa_xss=1\">",
+        "description": "<img src=x onerror=\"window.__qa_xss=1\">",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 28,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:14.039359Z",
+        "created_at": "2026-12-12T07:04:14",
+        "updated_at": "2026-12-12T07:04:14"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "SEC-roundtrip-xss",
+    "description": "Injection stored as literal text",
+    "expected": "Exact text roundtrips; table intact",
+    "actual": {
+      "location": "<img src=x onerror=\"window.__qa_xss=1\">",
+      "list_code": 200
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "CORS-http://localhost:3100",
+    "description": "Origin preflight http://localhost:3100",
+    "expected": "Allow configured origin only",
+    "actual": {
+      "code": 200,
+      "headers": {
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-origin": "http://localhost:3100",
+        "access-control-allow-headers": "content-type",
+        "content-length": "2",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "CORS-https://qa-untrusted.invalid",
+    "description": "Origin preflight https://qa-untrusted.invalid",
+    "expected": "Allow configured origin only",
+    "actual": {
+      "code": 400,
+      "headers": {
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-headers": "content-type",
+        "content-length": "22",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "CORS-http://127.0.0.1:3100",
+    "description": "Origin preflight http://127.0.0.1:3100",
+    "expected": "Allow configured origin only",
+    "actual": {
+      "code": 400,
+      "headers": {
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-headers": "content-type",
+        "content-length": "22",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DOCS-01",
+    "description": "Swagger HTML",
+    "expected": "HTTP 200",
+    "actual": {
+      "method": "GET",
+      "path": "/docs",
+      "request": null,
+      "code": 200,
+      "response": "\n    <!DOCTYPE html>\n    <html>\n    <head>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <link type=\"text/css\" rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css\">\n    <link rel=\"shortcut icon\" href=\"https://fastapi.tiangolo.com/img/favicon.png\">\n    <title>Intelligent Disaster Response API - Swagger UI</title>\n    </head>\n    <body>\n    <div id=\"swagger-ui\">\n    </div>\n    <script src=\"https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js\"></script>\n    <!-- `SwaggerUIBundle` is now available on the page -->\n    <script>\n    const ui = SwaggerUIBundle({\n        url: '/openapi.json',\n    \"dom_id\": \"#swagger-ui\",\n\"layout\": \"BaseLayout\",\n\"deepLinking\": true,\n\"showExtensions\": true,\n\"showCommonExtensions\": true,\noauth2RedirectUrl: window.location.origin + '/docs/oauth2-redirect',\n    presets: [\n        SwaggerUIBundle.presets.apis,\n        SwaggerUIBundle.SwaggerUIStandalonePreset\n        ],\n    })\n    </script>\n    </body>\n    </html>\n    "
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DOCS-02",
+    "description": "OpenAPI schemas",
+    "expected": "HTTP 200",
+    "actual": {
+      "method": "GET",
+      "path": "/openapi.json",
+      "request": null,
+      "code": 200,
+      "response": {
+        "openapi": "3.1.0",
+        "info": {
+          "title": "Intelligent Disaster Response API",
+          "version": "0.1.0"
+        },
+        "paths": {
+          "/api/health": {
+            "get": {
+              "tags": [
+                "health"
+              ],
+              "summary": "Health Check",
+              "operationId": "health_check_api_health_get",
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object",
+                        "title": "Response Health Check Api Health Get"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/incidents": {
+            "get": {
+              "tags": [
+                "incidents"
+              ],
+              "summary": "List Incidents",
+              "operationId": "list_incidents_api_incidents_get",
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "items": {
+                          "$ref": "#/components/schemas/IncidentResponse"
+                        },
+                        "type": "array",
+                        "title": "Response List Incidents Api Incidents Get"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "post": {
+              "tags": [
+                "incidents"
+              ],
+              "summary": "Create Incident",
+              "operationId": "create_incident_api_incidents_post",
+              "requestBody": {
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/IncidentInput"
+                    }
+                  }
+                },
+                "required": true
+              },
+              "responses": {
+                "201": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/IncidentResponse"
+                      }
+                    }
+                  }
+                },
+                "422": {
+                  "description": "Validation Error",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/HTTPValidationError"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/incidents/{incident_id}": {
+            "get": {
+              "tags": [
+                "incidents"
+              ],
+              "summary": "Get Incident",
+              "operationId": "get_incident_api_incidents__incident_id__get",
+              "parameters": [
+                {
+                  "name": "incident_id",
+                  "in": "path",
+                  "required": true,
+                  "schema": {
+                    "type": "integer",
+                    "title": "Incident Id"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/IncidentResponse"
+                      }
+                    }
+                  }
+                },
+                "422": {
+                  "description": "Validation Error",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/HTTPValidationError"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "put": {
+              "tags": [
+                "incidents"
+              ],
+              "summary": "Update Incident",
+              "operationId": "update_incident_api_incidents__incident_id__put",
+              "parameters": [
+                {
+                  "name": "incident_id",
+                  "in": "path",
+                  "required": true,
+                  "schema": {
+                    "type": "integer",
+                    "title": "Incident Id"
+                  }
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/IncidentInput"
+                    }
+                  }
+                }
+              },
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/IncidentResponse"
+                      }
+                    }
+                  }
+                },
+                "422": {
+                  "description": "Validation Error",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/HTTPValidationError"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "delete": {
+              "tags": [
+                "incidents"
+              ],
+              "summary": "Delete Incident",
+              "operationId": "delete_incident_api_incidents__incident_id__delete",
+              "parameters": [
+                {
+                  "name": "incident_id",
+                  "in": "path",
+                  "required": true,
+                  "schema": {
+                    "type": "integer",
+                    "title": "Incident Id"
+                  }
+                }
+              ],
+              "responses": {
+                "204": {
+                  "description": "Successful Response"
+                },
+                "422": {
+                  "description": "Validation Error",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/HTTPValidationError"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/districts": {
+            "get": {
+              "tags": [
+                "districts"
+              ],
+              "summary": "List Districts",
+              "operationId": "list_districts_api_districts_get",
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "items": {
+                          "$ref": "#/components/schemas/DistrictResponse"
+                        },
+                        "type": "array",
+                        "title": "Response List Districts Api Districts Get"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "DistrictResponse": {
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "title": "Id"
+                },
+                "name": {
+                  "type": "string",
+                  "title": "Name"
+                },
+                "province": {
+                  "type": "string",
+                  "title": "Province"
+                }
+              },
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "province"
+              ],
+              "title": "DistrictResponse"
+            },
+            "HTTPValidationError": {
+              "properties": {
+                "detail": {
+                  "items": {
+                    "$ref": "#/components/schemas/ValidationError"
+                  },
+                  "type": "array",
+                  "title": "Detail"
+                }
+              },
+              "type": "object",
+              "title": "HTTPValidationError"
+            },
+            "IncidentInput": {
+              "properties": {
+                "title": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Title"
+                },
+                "disaster_type": {
+                  "type": "string",
+                  "maxLength": 50,
+                  "minLength": 1,
+                  "title": "Disaster Type"
+                },
+                "district_id": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0.0,
+                  "title": "District Id"
+                },
+                "location": {
+                  "type": "string",
+                  "maxLength": 255,
+                  "minLength": 1,
+                  "title": "Location"
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Description"
+                },
+                "affected_population": {
+                  "type": "integer",
+                  "minimum": 0.0,
+                  "title": "Affected Population"
+                },
+                "severity": {
+                  "$ref": "#/components/schemas/Severity"
+                },
+                "medical_needs": {
+                  "type": "integer",
+                  "minimum": 0.0,
+                  "title": "Medical Needs",
+                  "default": 0
+                },
+                "vulnerable_people": {
+                  "type": "integer",
+                  "minimum": 0.0,
+                  "title": "Vulnerable People",
+                  "default": 0
+                },
+                "status": {
+                  "$ref": "#/components/schemas/IncidentStatus",
+                  "default": "Open"
+                }
+              },
+              "type": "object",
+              "required": [
+                "disaster_type",
+                "district_id",
+                "location",
+                "affected_population",
+                "severity"
+              ],
+              "title": "IncidentInput"
+            },
+            "IncidentResponse": {
+              "properties": {
+                "title": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Title"
+                },
+                "disaster_type": {
+                  "type": "string",
+                  "maxLength": 50,
+                  "minLength": 1,
+                  "title": "Disaster Type"
+                },
+                "district_id": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0.0,
+                  "title": "District Id"
+                },
+                "location": {
+                  "type": "string",
+                  "maxLength": 255,
+                  "minLength": 1,
+                  "title": "Location"
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Description"
+                },
+                "affected_population": {
+                  "type": "integer",
+                  "minimum": 0.0,
+                  "title": "Affected Population"
+                },
+                "severity": {
+                  "$ref": "#/components/schemas/Severity"
+                },
+                "medical_needs": {
+                  "type": "integer",
+                  "minimum": 0.0,
+                  "title": "Medical Needs",
+                  "default": 0
+                },
+                "vulnerable_people": {
+                  "type": "integer",
+                  "minimum": 0.0,
+                  "title": "Vulnerable People",
+                  "default": 0
+                },
+                "status": {
+                  "$ref": "#/components/schemas/IncidentStatus",
+                  "default": "Open"
+                },
+                "id": {
+                  "type": "integer",
+                  "title": "Id"
+                },
+                "risk_score": {
+                  "type": "number",
+                  "title": "Risk Score"
+                },
+                "priority_level": {
+                  "type": "string",
+                  "title": "Priority Level"
+                },
+                "reported_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "title": "Reported At"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "title": "Created At"
+                },
+                "updated_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "title": "Updated At"
+                }
+              },
+              "type": "object",
+              "required": [
+                "disaster_type",
+                "district_id",
+                "location",
+                "affected_population",
+                "severity",
+                "id",
+                "risk_score",
+                "priority_level",
+                "reported_at",
+                "created_at",
+                "updated_at"
+              ],
+              "title": "IncidentResponse"
+            },
+            "IncidentStatus": {
+              "type": "string",
+              "enum": [
+                "Open",
+                "Assessing",
+                "Responding",
+                "Resolved"
+              ],
+              "title": "IncidentStatus"
+            },
+            "Severity": {
+              "type": "string",
+              "enum": [
+                "Critical",
+                "High",
+                "Medium",
+                "Low"
+              ],
+              "title": "Severity"
+            },
+            "ValidationError": {
+              "properties": {
+                "loc": {
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer"
+                      }
+                    ]
+                  },
+                  "type": "array",
+                  "title": "Location"
+                },
+                "msg": {
+                  "type": "string",
+                  "title": "Message"
+                },
+                "type": {
+                  "type": "string",
+                  "title": "Error Type"
+                },
+                "input": {
+                  "title": "Input"
+                },
+                "ctx": {
+                  "type": "object",
+                  "title": "Context"
+                }
+              },
+              "type": "object",
+              "required": [
+                "loc",
+                "msg",
+                "type"
+              ],
+              "title": "ValidationError"
+            }
+          }
+        }
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "OPENAPI-/api/incidents",
+    "description": "Endpoint documented /api/incidents",
+    "expected": "Path exists",
+    "actual": [
+      "get",
+      "post"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": "OPENAPI-/api/incidents/{incident_id}",
+    "description": "Endpoint documented /api/incidents/{incident_id}",
+    "expected": "Path exists",
+    "actual": [
+      "get",
+      "put",
+      "delete"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": "OPENAPI-/api/districts",
+    "description": "Endpoint documented /api/districts",
+    "expected": "Path exists",
+    "actual": [
+      "get"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": "DEL-REL",
+    "description": "Delete incident with allocation",
+    "expected": "HTTP 409",
+    "actual": {
+      "method": "DELETE",
+      "path": "/api/incidents/1",
+      "request": null,
+      "code": 409,
+      "response": {
+        "detail": "Incident cannot be deleted while related records exist"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DEL-01",
+    "description": "Delete QA incident",
+    "expected": "HTTP 204",
+    "actual": {
+      "method": "DELETE",
+      "path": "/api/incidents/24",
+      "request": null,
+      "code": 204,
+      "response": ""
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DEL-02",
+    "description": "Delete same ID twice",
+    "expected": "HTTP 404",
+    "actual": {
+      "method": "DELETE",
+      "path": "/api/incidents/24",
+      "request": null,
+      "code": 404,
+      "response": {
+        "detail": "Incident not found"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DEL-03",
+    "description": "Delete missing ID",
+    "expected": "HTTP 404",
+    "actual": {
+      "method": "DELETE",
+      "path": "/api/incidents/999999",
+      "request": null,
+      "code": 404,
+      "response": {
+        "detail": "Incident not found"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DEL-04",
+    "description": "Deleted record absent",
+    "expected": "HTTP 404",
+    "actual": {
+      "method": "GET",
+      "path": "/api/incidents/24",
+      "request": null,
+      "code": 404,
+      "response": {
+        "detail": "Incident not found"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DEL-05",
+    "description": "Unrelated QA record preserved",
+    "expected": "HTTP 200",
+    "actual": {
+      "method": "GET",
+      "path": "/api/incidents/1",
+      "request": null,
+      "code": 200,
+      "response": {
+        "title": "QA flood",
+        "disaster_type": "Flood",
+        "district_id": 1,
+        "location": "QA persistent update",
+        "description": "QA description",
+        "affected_population": 350,
+        "severity": "High",
+        "medical_needs": 4,
+        "vulnerable_people": 12,
+        "status": "Open",
+        "id": 1,
+        "risk_score": 57.0,
+        "priority_level": "Medium",
+        "reported_at": "2026-12-12T07:04:10.054909",
+        "created_at": "2026-12-12T07:04:10",
+        "updated_at": "2026-12-12T07:04:13.724307"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "PERF-01",
+    "description": "60 added incidents; 20 sequential list calls",
+    "expected": "All requests return 200; observational timing",
+    "actual": {
+      "count": 87,
+      "last_code": 200,
+      "milliseconds": [
+        14.051899997866713,
+        10.913400001300033,
+        10.098099999595433,
+        9.476300001551863,
+        10.110700000950601,
+        10.434600000735372,
+        10.410700000647921,
+        10.160300000279676,
+        8.819800001219846,
+        9.648200000810903,
+        9.643600002164021,
+        13.378700001339894,
+        9.857000004558358,
+        9.066000005987007,
+        52.98420000326587,
+        8.300800000142772,
+        9.514500001387205,
+        9.572299997671507,
+        10.061900000437163,
+        7.549800000560936
+      ],
+      "median_ms": 9.95945000249776,
+      "max_ms": 52.98420000326587,
+      "formal_load_test": false
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "PERSIST-01",
+    "description": "Fresh app lifespan and connections preserve created/updated counters",
+    "expected": "Saved state survives app recreation",
+    "actual": {
+      "title": "QA flood",
+      "disaster_type": "Flood",
+      "district_id": 1,
+      "location": "QA persistent update",
+      "description": "QA description",
+      "affected_population": 350,
+      "severity": "High",
+      "medical_needs": 4,
+      "vulnerable_people": 12,
+      "status": "Open",
+      "id": 1,
+      "risk_score": 57.0,
+      "priority_level": "Medium",
+      "reported_at": "2026-12-12T07:04:10.054909",
+      "created_at": "2026-12-12T07:04:10",
+      "updated_at": "2026-12-12T07:04:13.724307"
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "PERSIST-02",
+    "description": "Deleted state survives app recreation",
+    "expected": "HTTP 404",
+    "actual": {
+      "method": "GET",
+      "path": "/api/incidents/24",
+      "request": null,
+      "code": 404,
+      "response": {
+        "detail": "Incident not found"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DB-01",
+    "description": "SQLAlchemy connections enforce foreign keys",
+    "expected": "PRAGMA foreign_keys=1",
+    "actual": 1,
+    "status": "PASS"
+  },
+  {
+    "id": "DB-02",
+    "description": "Invalid district rejected at DB level",
+    "expected": "IntegrityError",
+    "actual": {
+      "rejected": true
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DB-NEG-medical_needs",
+    "description": "Counter check constraint medical_needs",
+    "expected": "Reject negative counter",
+    "actual": {
+      "negative_accepted": true
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "DB-NEG-vulnerable_people",
+    "description": "Counter check constraint vulnerable_people",
+    "expected": "Reject negative counter",
+    "actual": {
+      "negative_accepted": true
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "DB-INIT",
+    "description": "Backend initialization twice",
+    "expected": "No data loss or duplicate records",
+    "actual": {
+      "hash_before": "aadda5e9cfd78682ae0dba674669b711d1ef92c7c3304630ad8c1c91cb2084a1",
+      "hash_after": "aadda5e9cfd78682ae0dba674669b711d1ef92c7c3304630ad8c1c91cb2084a1"
+    },
+    "status": "PASS"
+  },
+  {
+    "id": "DB-CHECK",
+    "description": "SQLite integrity and FK check",
+    "expected": "ok; no violations",
+    "actual": {
+      "integrity": [
+        [
+          "ok"
+        ]
+      ],
+      "foreign_key_check": []
+    },
+    "status": "PASS"
+  }
+]

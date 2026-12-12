@@ -1,0 +1,58 @@
+[
+  {
+    "id": "INT-1",
+    "description": "Create through frontend -> DB",
+    "expected": "Persist matching values",
+    "actual": "SQLite #1: QA Browser Kelaniya after edit, 350 affected, medical 4, vulnerable 12; pre-edit browser creation observed",
+    "status": "PASS"
+  },
+  {
+    "id": "INT-2",
+    "description": "Create through API -> frontend",
+    "expected": "API row visible after reload",
+    "actual": "API POST #2 201; browser showed QA API Gampaha",
+    "status": "PASS"
+  },
+  {
+    "id": "INT-3",
+    "description": "Update through frontend -> DB",
+    "expected": "Persist changed fields; preserve others",
+    "actual": "SQLite #1 location QA Browser Kelaniya, Responding, 350/4/12; description unchanged",
+    "status": "PASS"
+  },
+  {
+    "id": "INT-4",
+    "description": "Update through API -> frontend",
+    "expected": "Show changed API values on reload",
+    "actual": "API update #2 200; browser showed QA API Updated in production and development",
+    "status": "PASS"
+  },
+  {
+    "id": "INT-5",
+    "description": "Delete QA row -> frontend + DB",
+    "expected": "Selected row absent, unrelated remain",
+    "actual": "UI deleted #3; SQLite retained #1/#2; final cleanup deleted remaining QA rows only",
+    "status": "PASS"
+  },
+  {
+    "id": "INT-6",
+    "description": "Restart actual backend process",
+    "expected": "Create/update/delete persist",
+    "actual": "Stopped PID 26276 -> restarted PID 19036; rows/edits retained. After deletion, restarted PID 13028; HTTP 200 [] and browser empty",
+    "status": "PASS"
+  },
+  {
+    "id": "INT-7",
+    "description": "API outage / failed operations",
+    "expected": "Useful error without data corruption",
+    "actual": "Real outage showed error + misleading empty state; 503 POST/PUT errors behind modal; failed DELETE preserved row",
+    "status": "FAIL"
+  },
+  {
+    "id": "INT-8",
+    "description": "Direct API validation bypass",
+    "expected": "Reject invalid data with controlled 4xx",
+    "actual": "Negative counters rejected, but unsupported disaster types accepted and oversized integers returned 500",
+    "status": "FAIL"
+  }
+]

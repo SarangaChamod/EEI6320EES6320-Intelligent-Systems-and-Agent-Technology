@@ -1,0 +1,226 @@
+[
+  {
+    "id": "MIG-FRESH-1",
+    "description": "Alembic upgrade head on fresh DB; run 1",
+    "expected": "Complete safely",
+    "actual": "OperationalError: (sqlite3.OperationalError) duplicate column name: medical_needs\n[SQL: ALTER TABLE incidents ADD COLUMN medical_needs INTEGER DEFAULT '0' NOT NULL]\n(Background on this error at: https://sqlalche.me/e/21/e3q8)",
+    "status": "FAIL"
+  },
+  {
+    "id": "MIG-FRESH-2",
+    "description": "Alembic upgrade head on fresh DB; run 2",
+    "expected": "Complete safely",
+    "actual": "OperationalError: (sqlite3.OperationalError) duplicate column name: medical_needs\n[SQL: ALTER TABLE incidents ADD COLUMN medical_needs INTEGER DEFAULT '0' NOT NULL]\n(Background on this error at: https://sqlalche.me/e/21/e3q8)",
+    "status": "FAIL"
+  },
+  {
+    "id": "MIG-LEGACY",
+    "description": "Upgrade legacy DB with a QA incident",
+    "expected": "Preserve row, add counters, record revision",
+    "actual": {
+      "migration": "upgrade completed",
+      "columns": [
+        "id",
+        "title",
+        "description",
+        "disaster_type",
+        "district_id",
+        "location",
+        "affected_population",
+        "severity",
+        "risk_score",
+        "priority_level",
+        "status",
+        "reported_at",
+        "created_at",
+        "updated_at"
+      ],
+      "rows": [
+        [
+          1,
+          "QA legacy"
+        ]
+      ],
+      "versions": []
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "MIG-STARTUP",
+    "description": "Backend auto-upgrade legacy DB twice",
+    "expected": "QA row preserved; counters default zero",
+    "actual": [
+      [
+        "QA legacy",
+        0,
+        0
+      ]
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": "MIG-STANDALONE",
+    "description": "Standalone documented init on legacy DB",
+    "expected": "New model fields available without loss",
+    "actual": [
+      "id",
+      "title",
+      "description",
+      "disaster_type",
+      "district_id",
+      "location",
+      "affected_population",
+      "severity",
+      "risk_score",
+      "priority_level",
+      "status",
+      "reported_at",
+      "created_at",
+      "updated_at"
+    ],
+    "status": "FAIL"
+  },
+  {
+    "id": "SEED-REPEAT",
+    "description": "Seed script called twice",
+    "expected": "5 districts, 4 resources, 1 preserved QA incident",
+    "actual": [
+      5,
+      4,
+      1
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": "UPDATE-OMITTED",
+    "description": "Update required fields only; preserve optional fields",
+    "expected": "Medical=4, vulnerable=8, Responding, description/title preserved",
+    "actual": {
+      "title": "Flood incident at QA changed",
+      "disaster_type": "Flood",
+      "district_id": 1,
+      "location": "QA changed",
+      "description": null,
+      "affected_population": 100,
+      "severity": "High",
+      "medical_needs": 0,
+      "vulnerable_people": 0,
+      "status": "Open",
+      "id": 1,
+      "risk_score": 45.0,
+      "priority_level": "Medium",
+      "reported_at": "2026-12-12T07:07:48.543994",
+      "created_at": "2026-12-12T07:07:48",
+      "updated_at": "2026-12-12T07:07:48.811420Z"
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "TITLE-GENERATED",
+    "description": "Valid maximum fields with omitted title",
+    "expected": "201 with valid generated title",
+    "actual": {
+      "code": 500,
+      "body": {
+        "detail": "Internal server error"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "POISON-medical_needs",
+    "description": "Read list after DB accepts negative medical_needs",
+    "expected": "DB prevents invalid write; list remains usable",
+    "actual": {
+      "code": 500,
+      "body": {
+        "detail": "Internal server error"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "POISON-vulnerable_people",
+    "description": "Read list after DB accepts negative vulnerable_people",
+    "expected": "DB prevents invalid write; list remains usable",
+    "actual": {
+      "code": 500,
+      "body": {
+        "detail": "Internal server error"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "HUGE-ID-GET",
+    "description": "Oversized identifier GET",
+    "expected": "4xx rejection, never 500",
+    "actual": {
+      "code": 500,
+      "body": {
+        "detail": "Internal server error"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "HUGE-ID-PUT",
+    "description": "Oversized identifier PUT",
+    "expected": "4xx rejection, never 500",
+    "actual": {
+      "code": 500,
+      "body": {
+        "detail": "Internal server error"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "HUGE-ID-DELETE",
+    "description": "Oversized identifier DELETE",
+    "expected": "4xx rejection, never 500",
+    "actual": {
+      "code": 500,
+      "body": {
+        "detail": "Internal server error"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "HUGE-district_id",
+    "description": "Oversized district_id",
+    "expected": "4xx rejection, never 500",
+    "actual": {
+      "code": 500,
+      "body": {
+        "detail": "Internal server error"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "HUGE-medical_needs",
+    "description": "Oversized medical_needs",
+    "expected": "4xx rejection, never 500",
+    "actual": {
+      "code": 500,
+      "body": {
+        "detail": "Internal server error"
+      }
+    },
+    "status": "FAIL"
+  },
+  {
+    "id": "HUGE-vulnerable_people",
+    "description": "Oversized vulnerable_people",
+    "expected": "4xx rejection, never 500",
+    "actual": {
+      "code": 500,
+      "body": {
+        "detail": "Internal server error"
+      }
+    },
+    "status": "FAIL"
+  }
+]

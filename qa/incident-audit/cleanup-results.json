@@ -1,0 +1,26 @@
+{
+  "removed": [
+    "qa\\incident-audit\\api-qa.db",
+    "qa\\incident-audit\\browser-qa.db",
+    "qa\\incident-audit\\extra-api.db",
+    "qa\\incident-audit\\migration-fresh.db",
+    "qa\\incident-audit\\migration-legacy.db",
+    "qa\\incident-audit\\standalone-legacy.db",
+    "qa\\incident-audit\\startup-legacy.db",
+    "qa\\incident-audit\\backend-tmp-01",
+    "qa\\incident-audit\\backend-tmp-02",
+    "qa\\incident-audit\\database-tmp-01",
+    "qa\\incident-audit\\conditions.json",
+    "frontend\\.qa-audit-dev"
+  ],
+  "failures": [],
+  "qa_browser_records_before_db_removal": 0,
+  "original_database_sha256_match": {
+    "data/database/disaster_response.db": true,
+    "backend/data/database/disaster_response.db": true,
+    "backend/data/app.db": true
+  },
+  "prototype_sha256_unchanged": true,
+  "prototype_matches_committed_reference": true,
+  "application_source_edited_by_audit": false
+}

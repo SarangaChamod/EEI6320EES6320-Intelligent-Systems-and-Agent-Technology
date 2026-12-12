@@ -1,0 +1,83 @@
+{
+  "data/database/disaster_response.db": {
+    "sha256": "653a69af3052321049880a2e5d95d063816e2ed04582b99f9e4e39bc9c79740b",
+    "bytes": 77824,
+    "tables": [
+      "districts",
+      "incidents",
+      "resources",
+      "resource_allocations",
+      "backup_resource_requests",
+      "alembic_version"
+    ],
+    "counts": {
+      "districts": 5,
+      "incidents": 0,
+      "resources": 4,
+      "resource_allocations": 0,
+      "backup_resource_requests": 0,
+      "alembic_version": 0
+    },
+    "incident_columns": [
+      "id",
+      "title",
+      "description",
+      "disaster_type",
+      "district_id",
+      "location",
+      "affected_population",
+      "severity",
+      "risk_score",
+      "priority_level",
+      "status",
+      "reported_at",
+      "created_at",
+      "updated_at",
+      "medical_needs",
+      "vulnerable_people"
+    ]
+  },
+  "backend/data/database/disaster_response.db": {
+    "sha256": "b9f79a16ce407b603e1bb21cbb75aca1cba02133033264af3a3e9ce5199172fe",
+    "bytes": 69632,
+    "tables": [
+      "districts",
+      "incidents",
+      "resources",
+      "resource_allocations",
+      "backup_resource_requests"
+    ],
+    "counts": {
+      "districts": 0,
+      "incidents": 0,
+      "resources": 0,
+      "resource_allocations": 0,
+      "backup_resource_requests": 0
+    },
+    "incident_columns": [
+      "id",
+      "title",
+      "description",
+      "disaster_type",
+      "district_id",
+      "location",
+      "affected_population",
+      "medical_needs",
+      "vulnerable_people",
+      "severity",
+      "risk_score",
+      "priority_level",
+      "status",
+      "reported_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  "backend/data/app.db": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "tables": [],
+    "counts": {},
+    "incident_columns": []
+  }
+}

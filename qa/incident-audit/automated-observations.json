@@ -1,0 +1,177 @@
+[
+  {
+    "id": "AUTO-Backend-1",
+    "description": "tests.integration.test_database::test_database_initializes_and_accepts_connections",
+    "expected": "Pass existing test unchanged",
+    "actual": "Backend test completed in 1.548 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Backend-2",
+    "description": "tests.integration.test_incidents::test_incident_crud_and_persistence",
+    "expected": "Pass existing test unchanged",
+    "actual": "Backend test completed in 2.762 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Backend-3",
+    "description": "tests.integration.test_incidents::test_incident_validation_and_district_foreign_key",
+    "expected": "Pass existing test unchanged",
+    "actual": "Backend test completed in 1.602 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Backend-4",
+    "description": "tests.integration.test_incidents::test_missing_incident_returns_not_found",
+    "expected": "Pass existing test unchanged",
+    "actual": "Backend test completed in 1.425 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Backend-5",
+    "description": "tests.unit.test_health::test_health_check",
+    "expected": "Pass existing test unchanged",
+    "actual": "Backend test completed in 1.534 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Database-1",
+    "description": "database.tests.test_initialization::test_initialization_is_repeatable",
+    "expected": "Pass existing test unchanged",
+    "actual": "Database test completed in 3.260 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Database-2",
+    "description": "database.tests.test_initialization::test_seed_is_idempotent",
+    "expected": "Pass existing test unchanged",
+    "actual": "Database test completed in 2.966 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Database-3",
+    "description": "database.tests.test_relationships::test_relationships_round_trip",
+    "expected": "Pass existing test unchanged",
+    "actual": "Database test completed in 3.030 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Database-4",
+    "description": "database.tests.test_relationships::test_allocation_quantity_must_be_positive[0]",
+    "expected": "Pass existing test unchanged",
+    "actual": "Database test completed in 3.207 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Database-5",
+    "description": "database.tests.test_relationships::test_allocation_quantity_must_be_positive[-1]",
+    "expected": "Pass existing test unchanged",
+    "actual": "Database test completed in 2.893 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Database-6",
+    "description": "database.tests.test_relationships::test_backup_request_constraints",
+    "expected": "Pass existing test unchanged",
+    "actual": "Database test completed in 2.761 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Database-7",
+    "description": "database.tests.test_relationships::test_invalid_foreign_keys_are_rejected",
+    "expected": "Pass existing test unchanged",
+    "actual": "Database test completed in 2.751 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Database-8",
+    "description": "database.tests.test_schema::test_all_tables_and_primary_keys",
+    "expected": "Pass existing test unchanged",
+    "actual": "Database test completed in 2.353 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Database-9",
+    "description": "database.tests.test_schema::test_foreign_keys_are_enabled",
+    "expected": "Pass existing test unchanged",
+    "actual": "Database test completed in 2.736 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Database-10",
+    "description": "database.tests.test_schema::test_district_names_are_unique",
+    "expected": "Pass existing test unchanged",
+    "actual": "Database test completed in 2.409 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Database-11",
+    "description": "database.tests.test_schema::test_resource_quantities_are_constrained[-1-0]",
+    "expected": "Pass existing test unchanged",
+    "actual": "Database test completed in 2.122 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Database-12",
+    "description": "database.tests.test_schema::test_resource_quantities_are_constrained[5--1]",
+    "expected": "Pass existing test unchanged",
+    "actual": "Database test completed in 2.473 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Database-13",
+    "description": "database.tests.test_schema::test_resource_quantities_are_constrained[5-6]",
+    "expected": "Pass existing test unchanged",
+    "actual": "Database test completed in 2.303 seconds",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Frontend-1",
+    "description": "Dashboard renders existing page",
+    "expected": "Pass unchanged Vitest test",
+    "actual": "PASS; 2 files / 3 tests; duration 26.77s",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Frontend-2",
+    "description": "Incident rows from mocked API render",
+    "expected": "Pass unchanged Vitest test",
+    "actual": "PASS; 2 files / 3 tests; duration 26.77s",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Frontend-3",
+    "description": "Empty state and required attributes render",
+    "expected": "Pass unchanged Vitest test",
+    "actual": "PASS; 2 files / 3 tests; duration 26.77s",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-TypeScript",
+    "description": "npm run typecheck",
+    "expected": "Exit 0",
+    "actual": "tsc --noEmit exited 0",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Build-default",
+    "description": "npm run build with default API base",
+    "expected": "Exit 0",
+    "actual": "Next 15.5.29; static pages 4/4; exit 0",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Build-QA",
+    "description": "Build with QA API base 8100",
+    "expected": "Exit 0",
+    "actual": "Next 15.5.29; static pages 4/4; exit 0; served in real browser",
+    "status": "PASS"
+  },
+  {
+    "id": "AUTO-Build-restore",
+    "description": "Restore normal default production build after QA",
+    "expected": "Exit 0",
+    "actual": "Next 15.5.29; static pages 4/4; exit 0; default API localhost:8000/api restored",
+    "status": "PASS"
+  }
+]

@@ -5,57 +5,66 @@
 > Edit surgically. Never delete history; move old entries to `.plan-archive.md` instead.
 > Never put secrets, tokens or passwords in this file.
 
-- **Last updated:** 2026-12-12 by OpenCode
-- **Status:** Planning
-- **Current focus:** Recover project context; user requirements are TBD.
+- **Last updated:** 2026-12-12 by Codex
+- **Status:** Independent QA complete; verdict FAIL, remediation pending
+- **Current focus:** Review Incident Management audit: 4 High, 8 Medium, 3 Low and 1 Informational findings; no fixes applied.
 
 ---
 
 ## 1. Overview & Objectives
-Existing project content is a standalone HTML prototype titled “ResQ Command | Disaster Response Dashboard”. Purpose, audience, and objectives are TBD.
+Existing project content includes a Next.js/Tailwind frontend, FastAPI backend, shared SQLAlchemy models, SQLite database, and the standalone “ResQ Command | Disaster Response Dashboard” reference prototype. The current assignment is an Intelligent Disaster Response and Emergency Coordination System for university demonstration.
 
-- Objective 1: TBD
-- Objective 2: TBD
+- Objective 1: Provide persistent CRUD management for disaster incidents.
+- Objective 2: Preserve the approved white dashboard visual language while connecting the incidents view to the real API and SQLite database.
 
 ## 2. Requirements & Features
 | ID | Requirement / feature | Priority | Status | Notes |
 |---|---|---|---|---|
-| R1 | TBD | High | Planned | No requirements brief found during discovery. |
+| R1 | Incident Management CRUD API and interface | High | QA failed | Implementation and original suites/build pass; independent 2026-12-12 audit found unresolved defects. See `INCIDENT_MANAGEMENT_QA_AUDIT.md`. |
 
 ## 3. Technology Stack & Architecture
-- **Languages / frameworks:** HTML, CSS, and JavaScript in a single file; framework usage not detected.
-- **Runtime / platform:** Browser; exact target platform TBD.
-- **Data storage:** TBD; current prototype appears to use sample/in-memory data.
-- **Key libraries / services:** None detected.
-- **Architecture summary:** Single-page standalone dashboard prototype in `disaster_response_demo.html`.
-- **How to run:** Open `disaster_response_demo.html` in a web browser.
-- **How to test:** TBD.
-- **How to build / deploy:** TBD.
+- **Languages / frameworks:** Next.js, TypeScript, Tailwind CSS, shadcn-style local UI components; FastAPI, Pydantic, SQLAlchemy, SQLite, and Pytest.
+- **Runtime / platform:** Local browser plus Python API server.
+- **Data storage:** `data/database/disaster_response.db`.
+- **Key libraries / services:** React Testing Library/Vitest and FastAPI TestClient.
+- **Architecture summary:** `frontend/` dashboard client, `backend/` API, shared `database/` SQLAlchemy models and initialization scripts, with `disaster_response_demo.html` retained as a visual reference only.
+- **How to run:** See `backend/README.md` and frontend package scripts.
+- **How to test:** Backend `pytest`; frontend `npm test` and `npm run build`.
+- **How to build / deploy:** Next.js production build locally; deployment TBD.
 
 ## 4. Folder Structure & Important Files
 ```
 <project-root>/
-  disaster_response_demo.html  # Existing standalone dashboard prototype
+  backend/                      # FastAPI application and tests
+  frontend/                     # Next.js dashboard and tests
+  database/                     # Shared SQLAlchemy models and scripts
+  data/database/                # SQLite development database
+  disaster_response_demo.html   # Existing standalone dashboard prototype
   .plan                        # Project memory and plan
 ```
 | Path | Purpose |
 |---|---|
 | `.plan` | This file: project memory and plan |
 | `disaster_response_demo.html` | Disaster response dashboard prototype |
+| `backend/` | FastAPI API and backend tests |
+| `frontend/` | Next.js UI and frontend tests |
+| `database/` | Shared database models and schema |
 
 ## 5. Roadmap
 | Phase / milestone | Scope | Target date | Status |
 |---|---|---|---|
-| Requirements discovery | Confirm purpose, scope, stack, and constraints | TBD | Not started |
+| Incident Management | Implement CRUD API, UI, tests, and verification | 2026-12-12 | Implemented; independent QA failed |
 
 ## 6. Tasks
 ### Ongoing
-- [ ] Recover requirements and project context, started 2026-12-11
+- [x] Implement and verify Incident Management, done 2026-12-12
 
 ### Pending
-- [ ] Define requirements and implementation roadmap (priority High / depends on user brief)
+- [ ] Review and separately authorize remediation of the audit findings before proceeding to later modules.
+- [ ] Later assignment modules, outside current scope
 
 ### Completed
+- [x] Independent Incident Management QA audit, done 2026-12-12; 138 API probes, 16 migration/integrity probes, actual browser workflows, original 5 backend + 13 database + 3 frontend tests, TypeScript and builds executed; verdict FAIL. No application source fixes; original DB hashes and prototype preserved; QA servers/data cleaned.
 - [x] Inspect existing project structure and prototype, done 2026-12-11, verified by filesystem and source inspection
 - [x] Create initial `.plan` from verified facts, done 2026-12-11, verified by file creation
 - [x] Create and push the initial Git commit on `main`, done 2026-12-12, verified by remote push and clean status
@@ -63,35 +72,52 @@ Existing project content is a standalone HTML prototype titled “ResQ Command |
 ## 7. Known Issues & Bugs
 | ID | Issue | Severity | Status | Notes / workaround |
 |---|---|---|---|---|
-| | Requirements, test strategy, and deployment target are unknown | Medium | Open | Confirm before substantive implementation. |
+| | Production deployment target is not defined | Low | Open | Outside current module scope. |
+| | FastAPI TestClient reports an upstream httpx/Starlette deprecation warning | Low | Open | Does not affect test results; revisit when dependency versions are refreshed. |
+| QA-001 | Relative/conflicting database paths create separate databases | High | Open | Root DB has 5 districts, existing API returns 0; canonical-path remediation needed. |
+| QA-002 | Fresh Alembic upgrade fails with duplicate counter column | High | Open | Historical revision uses current ORM metadata. |
+| QA-003 | Legacy Alembic upgrade does not retain columns/revision despite success | High | Open | Transaction ownership is likely cause; reproduced on isolated legacy DB. |
+| QA-004 | Header New report claims success without persistent incident save | High | Open | Writes legacy frontend state; dedicated Add incident works. |
+| QA-005–QA-012 | Update omission semantics, integer/generated-title bounds, counter constraints, type parity, error feedback, timestamp zones, modal accessibility | Medium | Open | Exact evidence and acceptance caveats in audit report. |
+| QA-013–QA-015 | Long-token overflow, mobile labels, misleading empty-on-error state | Low | Open | Browser reproduction documented. |
+| QA-016 | Raw SQLite helper has FK enforcement off | Informational | Open | ORM API connections enforce FK correctly; raw helper accepts invalid reference. |
 
 ## 8. Technical Decisions
 | Date | Decision | Reason | Alternatives considered |
 |---|---|---|---|
 | 2026-12-11 | Preserve the existing single-file HTML structure until requirements are known | Avoid inventing scope or changing the prototype prematurely | Framework migration, TBD |
+| 2026-12-12 | Reuse shared SQLAlchemy models and the configured SQLite development path for the API | Avoid duplicate persistence configuration and ensure restart persistence | Separate backend ORM, in-memory frontend state |
+| 2026-12-12 | Add only `medical_needs` and `vulnerable_people` to the incident schema | These requested fields have no equivalent in the existing Incident table | Encoding counters in description or unrelated columns |
 
 ## 9. Discussions & Requirement Changes
-- 2026-12-11: Existing project discovered without `.plan`; no user requirements or assignment brief verified yet.
+- 2026-12-12: User requested a formal adversarial QA audit with no application fixes or UI redesign; use isolated test data and preserve original data. Results saved in the requested Markdown report and `qa/incident-audit/` evidence.
+- 2026-12-12: User supplied Incident Management requirements; scope explicitly excludes agent integrations and unrelated modules.
 
 ## 10. Next Steps & Priorities
-1. Confirm the project purpose, required deliverable, and expected changes.
-2. Confirm preferred stack, constraints, deadline, and test expectations.
-3. Define and implement the agreed roadmap.
+1. Review the FAIL verdict and prioritize canonical DB setup, Alembic migration correctness and persistent header incident entry.
+2. Remediate only when separately requested, then rerun the isolated audit including validation, timestamps, constraints and accessibility.
+3. Keep later modules out of scope until separately requested; revisit dependency warnings during maintenance.
 
 ## 11. Git & GitHub
-- **Repository URL:** No remote yet
+- **Repository URL:** https://github.com/SarangaChamod/EEI6320EES6320-Intelligent-Systems-and-Agent-Technology.git
 - **Default branch:** `main`
 - **Current working branch:** `main`
 - **Orca worktree:** no
 - **Branching / commit conventions:** TBD
 - **Push policy:** Ask before pushing (default)
-- **Last synced commit:** `75e0ffb` (`Initial project commit`), pushed 2026-12-12
+- **Last synced commit:** `bd11145` (`Record initial repository sync`), pushed 2026-12-12
 
 ## 12. Related Documentation
+- `INCIDENT_MANAGEMENT_QA_AUDIT.md`: formal independent QA report, per-test evidence, 16 findings and recommendations.
+- `qa/incident-audit/`: QA-only reproduction harnesses, JSON observations and JUnit results; disposable databases/source copies removed.
 - `disaster_response_demo.html`: Existing standalone dashboard prototype.
+- User Task 1 requirements in the 2026-12-12 session request.
 
 ## 13. Session Log
 <!-- Newest first. One short entry per working session. Older entries go to .plan-archive.md -->
+- **2026-12-12, Codex:** Completed adversarial Incident Management audit without application fixes. Original tests passed (5 backend, 13 DB, 3 frontend), TypeScript/builds passed; 138 API probes, 16 migration/integrity probes and live browser integration exposed 4 High/8 Medium/3 Low/1 Informational findings. Real restarts verified persistence; original DB SHA-256 hashes/prototype preserved; QA servers and disposable data cleaned. Alembic/Mako installed into existing venv for migration tests. | files: `INCIDENT_MANAGEMENT_QA_AUDIT.md`, `qa/incident-audit/`, `.plan` | result: FAIL | next: review findings; no fixes authorized by this audit
 - **2026-12-11, OpenCode:** Inspected project status and existing HTML prototype; created `.plan` from verified facts. | files: `.plan`, `disaster_response_demo.html` | result: project context recorded; no requirements invented | next: await project direction
 - **2026-12-12, OpenCode:** Diagnosed failed push: `main` had no commits because no files were staged. Added a root ignore policy to exclude generated files and local databases; initial commit and push pending. | files: `.gitignore`, `.plan` | result: Git setup ready for staging | next: review, commit, and push
 - **2026-12-12, OpenCode:** Staged the project source while excluding generated artifacts, committed as `75e0ffb`, and pushed `main` to `origin`. | files: repository contents | result: initial remote sync completed | next: recover requirements
+- **2026-12-12, OpenCode:** Recovered the actual frontend/backend/database foundations and began Incident Management implementation using the supplied requirements. | files: `.plan` | result: scope and implementation decisions recorded | next: implement and verify CRUD module
+- **2026-12-12, OpenCode:** Implemented persistent Incident Management CRUD, district lookup, safe schema upgrade, frontend dialogs/states, and automated coverage. | files: `backend/`, `database/`, `frontend/`, `INCIDENT_MANAGEMENT_TEST_REPORT.md` | result: backend 5 passed, frontend 3 passed, typecheck/build/docs checks passed | next: later modules remain out of scope

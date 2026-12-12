@@ -1,0 +1,27 @@
+{
+  "missing_evidence_files": [],
+  "probe_counts": {
+    "api-results.json": 138,
+    "integrity-results.json": 16,
+    "browser-observations.json": 38,
+    "integration-observations.json": 8,
+    "automated-observations.json": 25
+  },
+  "invalid_test_statuses": [],
+  "secret_pattern_files": [],
+  "normal_build_has_default_api": true,
+  "normal_build_has_qa_api": false,
+  "ports": {
+    "3000": "LISTENING",
+    "8000": "LISTENING",
+    "3100": "CLOSED",
+    "3101": "CLOSED",
+    "8100": "CLOSED"
+  },
+  "original_db_hashes_match": {
+    "data/database/disaster_response.db": true,
+    "backend/data/database/disaster_response.db": true,
+    "backend/data/app.db": true
+  },
+  "all_checks_ok": true
+}

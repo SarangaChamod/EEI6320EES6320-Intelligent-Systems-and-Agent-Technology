@@ -1,0 +1,11 @@
+{
+  "raw_connection_fk": 0,
+  "invalid_fk_accepted_by_raw_helper": true,
+  "delete_with_backup": {
+    "code": 409,
+    "body": {
+      "detail": "Incident cannot be deleted while related records exist"
+    },
+    "incident_still_exists": true
+  }
+}
