@@ -12,6 +12,7 @@ import { Table, Td, Th } from "@/components/ui/table";
 type District = { id: number; name: string; province: string };
 type Incident = { id: number; title: string; disaster_type: string; district_id: number; location: string; description?: string | null; affected_population: number; severity: string; medical_needs: number; vulnerable_people: number; status: string; risk_score: number; priority_level: string; reported_at: string; created_at: string; updated_at: string };
 type FormState = Omit<Incident, "id" | "risk_score" | "priority_level" | "reported_at" | "created_at" | "updated_at">;
+type MonitoringResult = { original_report: string; source: "gemini" | "fallback"; message: string; extraction: { disaster_type: string | null; location: string | null; district: string | null; affected_population: number | null; severity_indicators: string[]; medical_needs: number | null; vulnerable_people: number | null; observations: string[]; assumptions: string[] } };
 const types = ["Flood", "Landslide", "Storm", "Other"];
 const severities = ["Critical", "High", "Medium", "Low"];
 const statuses = ["Open", "Assessing", "Responding", "Resolved"];
@@ -58,6 +59,10 @@ export function IncidentManagement({ createRequested = false, onCreateHandled }:
   const [formOpen, setFormOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState<number | null>(null);
+  const [report, setReport] = useState("");
+  const [analysis, setAnalysis] = useState<MonitoringResult | null>(null);
+  const [analysisError, setAnalysisError] = useState("");
+  const [analyzing, setAnalyzing] = useState(false);
   const pending = useRef(false);
   const load = useCallback(async () => {
     setLoading(true); setLoadError("");
@@ -71,7 +76,7 @@ export function IncidentManagement({ createRequested = false, onCreateHandled }:
   const resetFeedback = () => { setFormError(""); setFieldErrors({}); setActionError(""); setNotice(""); };
   const openCreate = useCallback(() => {
     setEditing(null); setForm({ ...emptyForm, district_id: districts[0]?.id ?? 0 });
-    setFormError(""); setFieldErrors({}); setActionError(""); setNotice(""); setFormOpen(true);
+    setFormError(""); setFieldErrors({}); setActionError(""); setNotice(""); setReport(""); setAnalysis(null); setAnalysisError(""); setFormOpen(true);
   }, [districts]);
   useEffect(() => {
     if (createRequested && !loading && !loadError && districts.length) {
@@ -82,6 +87,20 @@ export function IncidentManagement({ createRequested = false, onCreateHandled }:
     resetFeedback(); setEditing(incident);
     setForm({ title: incident.title, disaster_type: incident.disaster_type, district_id: incident.district_id, location: incident.location, description: incident.description ?? "", affected_population: incident.affected_population, severity: incident.severity, medical_needs: incident.medical_needs, vulnerable_people: incident.vulnerable_people, status: incident.status });
     setFormOpen(true);
+  };
+  const analyze = async () => {
+    if (analyzing || busy || !report.trim()) { if (!report.trim()) setAnalysisError("Enter a disaster report to analyze."); return; }
+    setAnalyzing(true); setAnalysisError("");
+    try {
+      const result = await apiRequest<MonitoringResult>("/monitoring/analyze", { method: "POST", body: JSON.stringify({ report: report.trim() }) });
+      setAnalysis(result);
+      const extracted = result.extraction;
+      const matchingDistrict = extracted.district ? districts.find((item) => item.name.toLowerCase() === extracted.district?.toLowerCase()) : undefined;
+      const indicatorText = extracted.severity_indicators.join(" ").toLowerCase();
+      const severity = /critical|severe|missing|injured/.test(indicatorText) ? "Critical" : /evacuation|underwater|blocked/.test(indicatorText) ? "High" : form.severity;
+      setForm((current) => ({ ...current, disaster_type: ["Flood", "Landslide", "Storm", "Other"].includes(extracted.disaster_type ?? "") ? extracted.disaster_type! : current.disaster_type, location: extracted.location ?? current.location, district_id: matchingDistrict?.id ?? current.district_id, affected_population: extracted.affected_population ?? current.affected_population, medical_needs: extracted.medical_needs ?? current.medical_needs, vulnerable_people: extracted.vulnerable_people ?? current.vulnerable_people, severity }));
+    } catch (caught) { setAnalysisError(caught instanceof Error ? caught.message : "Unable to analyze report"); }
+    finally { setAnalyzing(false); }
   };
   const closeForm = () => { if (!pending.current) setFormOpen(false); };
   const submit = async (event: FormEvent) => {
@@ -130,7 +149,7 @@ export function IncidentManagement({ createRequested = false, onCreateHandled }:
     </Card>
     <Dialog open={formOpen} onClose={closeForm} title={editing ? "Update incident" : "Add new incident"}>
       <div className="mb-4 flex items-start justify-between"><div><div className="text-[10px] font-extrabold uppercase tracking-[1.7px] text-teal">Incident management</div><h2 className="mt-1 text-xl font-bold">{editing ? "Update incident" : "Add new incident"}</h2></div><DialogClose disabled={busy} onClick={closeForm} /></div>
-      <CardContent><IncidentForm value={form} districts={districts} busy={busy} errors={fieldErrors} error={formError} onChange={setForm} onSubmit={submit} onClose={closeForm} /></CardContent>
+      <CardContent>{!editing && <div className="mb-5 rounded-lg border border-[#e5eaf0] bg-[#f8fafc] p-3"><Field label="Natural-language report"><Textarea value={report} maxLength={10000} disabled={busy || analyzing} onChange={(event) => setReport(event.target.value)} placeholder="Describe the disaster, location, affected people and needs" /></Field><div className="mt-2 flex flex-wrap items-center gap-2"><Button type="button" variant="quiet" disabled={busy || analyzing || !report.trim()} onClick={() => void analyze()}>{analyzing ? "Analyzing..." : "Analyze report"}</Button>{analysis && <span className="text-[10px] text-muted">Source: <strong>{analysis.source === "gemini" ? "Gemini" : "Controlled fallback"}</strong></span>}</div>{analysisError && <p role="alert" className="mt-2 text-xs text-[#c33d4c]">{analysisError}</p>}{analysis && <div className="mt-3 space-y-1 text-[10px] text-muted"><p>{analysis.message}</p>{analysis.extraction.assumptions.length > 0 && <p><strong>Review assumptions:</strong> {analysis.extraction.assumptions.join(" ")}</p>}<p className="[overflow-wrap:anywhere]"><strong>Observed:</strong> {analysis.extraction.observations.join(" ") || "No additional observations extracted."}</p></div>}</div>}<IncidentForm value={form} districts={districts} busy={busy || analyzing} errors={fieldErrors} error={formError} onChange={setForm} onSubmit={submit} onClose={closeForm} /></CardContent>
     </Dialog>
     <Dialog open={Boolean(details)} onClose={() => setDetails(null)} title={details ? `Incident #${details.id}` : "Incident details"}>{details && <>
       <div className="mb-4 flex items-start justify-between"><div className="min-w-0"><div className="text-[10px] font-extrabold uppercase tracking-[1.7px] text-teal">Incident #{details.id}</div><h2 className="mt-1 text-xl font-bold [overflow-wrap:anywhere]">{details.title}</h2></div><DialogClose onClick={() => setDetails(null)} /></div>
