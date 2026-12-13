@@ -1,0 +1,203 @@
+{
+  "canonical_sha256_before": "accc48fa615e2f1870d5d144933d06598bd7dde535172faad4a2f5b572f5bae6",
+  "canonical_sha256_after": "accc48fa615e2f1870d5d144933d06598bd7dde535172faad4a2f5b572f5bae6",
+  "scoring_table": [
+    {
+      "scenario": "Severe flood / large population",
+      "expected_score": 95.45,
+      "actual_score": 95.45,
+      "expected_level": "Critical",
+      "actual_level": "Critical",
+      "result": true,
+      "status": "Complete",
+      "limitations": []
+    },
+    {
+      "scenario": "Landslide / vulnerable people",
+      "expected_score": 60.0,
+      "actual_score": 60.0,
+      "expected_level": "High",
+      "actual_level": "High",
+      "result": true,
+      "status": "Complete",
+      "limitations": []
+    },
+    {
+      "scenario": "Urgent medical assistance",
+      "expected_score": 45.45,
+      "actual_score": 45.45,
+      "expected_level": "Medium",
+      "actual_level": "Medium",
+      "result": true,
+      "status": "Complete",
+      "limitations": []
+    },
+    {
+      "scenario": "Low impact",
+      "expected_score": 11.82,
+      "actual_score": 11.82,
+      "expected_level": "Low",
+      "actual_level": "Low",
+      "result": true,
+      "status": "Complete",
+      "limitations": []
+    },
+    {
+      "scenario": "Multiple high factors",
+      "expected_score": 85.45,
+      "actual_score": 85.45,
+      "expected_level": "Critical",
+      "actual_level": "Critical",
+      "result": true,
+      "status": "Complete",
+      "limitations": []
+    },
+    {
+      "scenario": "Missing population",
+      "expected_score": 56.25,
+      "actual_score": 56.25,
+      "expected_level": "Medium",
+      "actual_level": "Medium",
+      "result": true,
+      "status": "Needs information",
+      "limitations": [
+        "Score is normalized over available factors; review missing information before operational use.",
+        "Affected population is missing or invalid; its factor was excluded."
+      ]
+    },
+    {
+      "scenario": "Missing severity",
+      "expected_score": 47.78,
+      "actual_score": 47.78,
+      "expected_level": "Medium",
+      "actual_level": "Medium",
+      "result": true,
+      "status": "Needs information",
+      "limitations": [
+        "Score is normalized over available factors; review missing information before operational use.",
+        "Severity is missing or unsupported; its factor was excluded."
+      ]
+    },
+    {
+      "scenario": "Contradictory vulnerable count",
+      "expected_score": 50.0,
+      "actual_score": 50.0,
+      "expected_level": "Medium",
+      "actual_level": "Medium",
+      "result": true,
+      "status": "Complete",
+      "limitations": []
+    },
+    {
+      "scenario": "Extreme population",
+      "expected_score": 68.18,
+      "actual_score": 68.18,
+      "expected_level": "High",
+      "actual_level": "High",
+      "result": true,
+      "status": "Complete",
+      "limitations": []
+    },
+    {
+      "scenario": "Minimal information",
+      "expected_score": 0.0,
+      "actual_score": 0.0,
+      "expected_level": "Low",
+      "actual_level": "Low",
+      "result": true,
+      "status": "Needs information",
+      "limitations": [
+        "Score is normalized over available factors; review missing information before operational use.",
+        "Disaster type is missing or unsupported; its factor was excluded.",
+        "Affected population is missing or invalid; its factor was excluded.",
+        "Vulnerable people is missing or invalid; its factor was excluded.",
+        "Medical needs is missing or invalid; its factor was excluded.",
+        "Severity is missing or unsupported; its factor was excluded."
+      ]
+    }
+  ],
+  "all_scoring_matches": true,
+  "adversarial": {
+    "negative_population": {
+      "score": 56.25,
+      "status": "Needs information",
+      "limitations": [
+        "Score is normalized over available factors; review missing information before operational use.",
+        "Affected population is missing or invalid; its factor was excluded."
+      ]
+    },
+    "negative_vulnerable": {
+      "score": 47.78,
+      "status": "Needs information",
+      "limitations": [
+        "Score is normalized over available factors; review missing information before operational use.",
+        "Vulnerable people is missing or invalid; its factor was excluded."
+      ]
+    },
+    "negative_medical": {
+      "score": 47.78,
+      "status": "Needs information",
+      "limitations": [
+        "Score is normalized over available factors; review missing information before operational use.",
+        "Medical needs is missing or invalid; its factor was excluded."
+      ]
+    },
+    "decimal_population": {
+      "score": 56.25,
+      "status": "Needs information",
+      "limitations": [
+        "Score is normalized over available factors; review missing information before operational use.",
+        "Affected population is missing or invalid; its factor was excluded."
+      ]
+    },
+    "boolean_population": {
+      "score": 56.25,
+      "status": "Needs information",
+      "limitations": [
+        "Score is normalized over available factors; review missing information before operational use.",
+        "Affected population is missing or invalid; its factor was excluded."
+      ]
+    },
+    "string_population": {
+      "score": 56.25,
+      "status": "Needs information",
+      "limitations": [
+        "Score is normalized over available factors; review missing information before operational use.",
+        "Affected population is missing or invalid; its factor was excluded."
+      ]
+    },
+    "empty_type": {
+      "score": 42.22,
+      "status": "Needs information",
+      "limitations": [
+        "Score is normalized over available factors; review missing information before operational use.",
+        "Disaster type is missing or unsupported; its factor was excluded."
+      ]
+    },
+    "unsupported_type": {
+      "score": 42.22,
+      "status": "Needs information",
+      "limitations": [
+        "Score is normalized over available factors; review missing information before operational use.",
+        "Disaster type is missing or unsupported; its factor was excluded."
+      ]
+    }
+  },
+  "ranking_tie_break": [
+    1,
+    2,
+    3
+  ],
+  "api": {
+    "districts": 5,
+    "created": 1,
+    "initial_score": 18.18,
+    "updated_status": 200,
+    "updated_score": 59.09,
+    "recalculated": true,
+    "deleted_absent": true,
+    "initial_ranked": [
+      1
+    ]
+  }
+}

@@ -6,8 +6,8 @@
 > Never put secrets, tokens or passwords in this file.
 
 - **Last updated:** 2026-12-13 by Codex
-- **Status:** Task 3 Risk Assessment Agent complete; verification PASS
-- **Current focus:** Task 3 implemented with deterministic explainable scoring, incident prioritization, UI review, and regression verification.
+- **Status:** Task 3 implementation audit complete; initial QA verdict FAIL
+- **Current focus:** Review RA-001 and RA-002 findings from the independent Risk Assessment audit before any remediation.
 
 ---
 
@@ -22,7 +22,7 @@ Existing project content includes a Next.js/Tailwind frontend, FastAPI backend, 
 |---|---|---|---|---|
 | R1 | Incident Management CRUD API and interface | High | Complete; QA PASS | All 16 initial findings fixed; 38 backend + 18 DB + 9 frontend tests, 154 audit probes, TypeScript/builds and live browser integration verified. See `INCIDENT_MANAGEMENT_QA_AUDIT.md`. |
 | R2 | Disaster Monitoring Agent natural-language extraction and reviewed incident save | High | Complete; verification PASS | Gemini service plus validated fallback, API/UI integration, 45 backend + 18 DB + 10 frontend tests, OpenAPI/typecheck/build checks. See `DISASTER_MONITORING_AGENT_TEST_REPORT.md`. |
-| R3 | Deterministic Risk Assessment Agent and incident prioritization | High | Complete; verification PASS | Read-only scoring and explanation layer over existing incidents; no new database storage. See `RISK_ASSESSMENT_AGENT_TEST_REPORT.md`. |
+| R3 | Deterministic Risk Assessment Agent and incident prioritization | High | Implemented; independent QA FAIL | Scoring math passed; RA-001 incomplete-ranking semantics and RA-002 contradictory population validation remain open. See `RISK_ASSESSMENT_QA_AUDIT.md`. |
 
 ## 3. Technology Stack & Architecture
 - **Languages / frameworks:** Next.js, TypeScript, Tailwind CSS, shadcn-style local UI components; FastAPI, Pydantic, SQLAlchemy, SQLite, and Pytest.
@@ -57,16 +57,17 @@ Existing project content includes a Next.js/Tailwind frontend, FastAPI backend, 
 |---|---|---|---|
 | Incident Management | Implement CRUD API, UI, tests, and verification | 2026-12-12 | Complete; full re-audit PASS |
 | Disaster Monitoring Agent | Implement extraction, Gemini/fallback services, review UI, tests, and verification | 2026-12-12 | Complete; verification PASS |
-| Risk Assessment Agent | Implement deterministic scoring, prioritization, UI, tests, and verification | 2026-12-13 | Complete; verification PASS |
+| Risk Assessment Agent | Implement deterministic scoring, prioritization, UI, tests, and verification | 2026-12-13 | Implemented; independent QA FAIL pending remediation |
 
 ## 6. Tasks
 ### Ongoing
-- None; Task 3 verification complete.
+- [ ] Review and remediate Risk Assessment QA findings RA-001 and RA-002
 
 ### Pending
 - [ ] Later assignment modules, outside current scope
 
 ### Completed
+- [x] Independent Risk Assessment Agent QA audit, done 2026-12-13; 10 independently calculated scenarios matched, adversarial and isolated API probes executed, canonical database hash unchanged. Verdict FAIL due RA-001 and RA-002. No application source or data changes made. See `RISK_ASSESSMENT_QA_AUDIT.md`.
 - [x] Implement and verify Risk Assessment Agent, done 2026-12-13; deterministic scoring, explanations, missing-data handling, ranking, API/UI recalculation, and regression coverage passed. Backend 52, database 18, frontend 11; TypeScript/build passed.
 - [x] Implement and verify Disaster Monitoring Agent, done 2026-12-12; Gemini and invalid-response handling mocked, controlled fallback explicit, review-to-save flow covered. Backend 45 passed, database 18 passed, frontend 10 passed, OpenAPI/typecheck/build passed.
 - [x] Fix QA-001 through QA-016 and rerun the full audit, done 2026-12-12; verdict PASS. All 65 automated tests and 154 API/migration probes passed; browser failures corrected/retested. Canonical migration verified on original-file copies, then live storage; all original business rows preserved, duplicate files untouched and prototype unchanged. QA data cleaned and normal servers restored on 3000/8000.
@@ -123,6 +124,8 @@ Existing project content includes a Next.js/Tailwind frontend, FastAPI backend, 
 - `INCIDENT_MANAGEMENT_QA_AUDIT.md`: formal independent QA report, per-test evidence, 16 findings and recommendations.
 - `DISASTER_MONITORING_AGENT_TEST_REPORT.md`: Task 2 implementation, API, Gemini/fallback, UI and verification report.
 - `RISK_ASSESSMENT_AGENT_TEST_REPORT.md`: Task 3 scoring rules, API, prioritization, UI and verification report.
+- `RISK_ASSESSMENT_QA_AUDIT.md`: independent adversarial Task 3 audit and open findings.
+- `qa/risk-assessment-audit/`: independent probe script and JSON evidence; isolated database experiments only.
 - `qa/incident-audit/`: QA-only reproduction harnesses, JSON observations and JUnit results; disposable databases/source copies removed.
 - `INCIDENT_MANAGEMENT_QA_AUDIT_INITIAL.md`: preserved original FAIL report with its original relative evidence links intact.
 - `qa/incident-audit/rerun-2026-12-12/`: final PASS evidence, regression results, copy/live preservation checks and defect closures. Private backups/snapshot are local and Git-ignored.
@@ -132,6 +135,7 @@ Existing project content includes a Next.js/Tailwind frontend, FastAPI backend, 
 ## 13. Session Log
 <!-- Newest first. One short entry per working session. Older entries go to .plan-archive.md -->
 - **2026-12-13, Codex:** Implemented Task 3 Risk Assessment Agent with deterministic simulation scoring, missing-data limitations, ranked read-only APIs, recalculation, and explanations in the existing Incident Register. Verification passed: backend 52, database 18, frontend 11, TypeScript, production build, API registration, and UI ranking/review tests. | files: `backend/app/services/risk_assessment.py`, `backend/app/schemas/risk_assessment.py`, `backend/app/api/routes/risk_assessment.py`, `frontend/components/incidents/incident-management.tsx`, `RISK_ASSESSMENT_AGENT_TEST_REPORT.md` | result: PASS | next: wait for separate module request
+- **2026-12-13, Codex:** Ran the independent adversarial Risk Assessment audit without source or canonical data changes. Ten scoring scenarios matched independently calculated results; isolated API create/update/delete/recalculation/ranking probes passed; canonical SHA-256 was unchanged. Findings: RA-001 incomplete records receive normal ranked levels despite Needs information; RA-002 contradictory vulnerable/medical counts are marked Complete. | files: `RISK_ASSESSMENT_QA_AUDIT.md`, `qa/risk-assessment-audit/audit_probe.py`, `qa/risk-assessment-audit/audit-results.json` | result: FAIL | next: review findings before remediation
 - **2026-12-13, Codex:** User authorized pushing the Disaster Monitoring Agent work. Fetched origin with no incoming commits and pushed five local commits through `59ab8ca` to `origin/main`; the pre-existing untracked `INCIDENT_MANAGEMENT_TEST_REPORT.md` remained untouched.
 - **2026-12-12, Codex:** User authorized pushing the completed audit and fixes. Fetched remote, verified no incoming commits, and pushed `d1e84b6` and `baf418e` to `origin/main`; push succeeded and tracking branch matched local HEAD. Existing untracked `INCIDENT_MANAGEMENT_TEST_REPORT.md` left untouched.
 - **2026-12-12, Codex:** Implemented Task 2 Disaster Monitoring Agent with validated Gemini integration, explicit controlled fallback, `/api/monitoring/analyze`, and review/edit/save integration in the existing incident dialog. Verification passed: backend 45, database 18, frontend 10, OpenAPI, TypeScript, and production build. | files: `backend/app/api/routes/monitoring.py`, `backend/app/schemas/monitoring.py`, `backend/app/services/`, `frontend/components/incidents/incident-management.tsx`, `DISASTER_MONITORING_AGENT_TEST_REPORT.md` | result: PASS | next: wait for separate module request
