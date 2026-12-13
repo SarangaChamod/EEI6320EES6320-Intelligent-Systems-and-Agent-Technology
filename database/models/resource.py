@@ -29,3 +29,13 @@ class Resource(Base):
     district: Mapped["District"] = relationship(back_populates="resources")
     allocations: Mapped[list["ResourceAllocation"]] = relationship(back_populates="resource")
     backup_requests: Mapped[list["BackupResourceRequest"]] = relationship(back_populates="resource")
+
+    @property
+    def allocated_quantity(self) -> int:
+        """Quantity currently unavailable from this inventory record.
+
+        The existing schema stores total and available quantities. Deriving this
+        value keeps the invariant ``available + allocated = total`` without a
+        second mutable counter that could drift from the source of truth.
+        """
+        return self.total_quantity - self.available_quantity

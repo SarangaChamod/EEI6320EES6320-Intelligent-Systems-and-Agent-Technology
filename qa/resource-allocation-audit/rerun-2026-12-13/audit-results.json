@@ -1,0 +1,124 @@
+{
+  "before_sha256": "accc48fa615e2f1870d5d144933d06598bd7dde535172faad4a2f5b572f5bae6",
+  "after_sha256": "accc48fa615e2f1870d5d144933d06598bd7dde535172faad4a2f5b572f5bae6",
+  "checks": {
+    "recommendation_route": true,
+    "all_supported_resource_types_present": true,
+    "local_before_backup": true,
+    "multiple_backup_districts_are_deterministic": true,
+    "recommendation_does_not_mutate_inventory": true,
+    "source_and_destination_recorded": true,
+    "over_allocation_rejected": true,
+    "release_restores_inventory": true,
+    "quantity_invariants_hold": true,
+    "invalid_incident_rejected": true,
+    "canonical_database_unchanged": true
+  },
+  "all_checks_ok": true,
+  "recommendation": {
+    "incident_id": 1,
+    "incident_title": "Probe Flood",
+    "destination_district_id": 1,
+    "destination_district": "Probe Local",
+    "risk_score": 71.82,
+    "risk_level": "High",
+    "assessment_status": "Complete",
+    "requirements": [
+      {
+        "resource_type": "Rescue Teams",
+        "required_quantity": 5,
+        "local_available_quantity": 1,
+        "local_recommendations": [
+          {
+            "resource_id": 1,
+            "resource_name": "Local Teams",
+            "district_id": 1,
+            "district_name": "Probe Local",
+            "available_quantity": 1,
+            "recommended_quantity": 1
+          }
+        ],
+        "backup_recommendations": [
+          {
+            "resource_id": 2,
+            "resource_name": "Alpha Teams",
+            "source_district_id": 2,
+            "source_district": "Probe Alpha",
+            "quantity": 2
+          },
+          {
+            "resource_id": 3,
+            "resource_name": "Beta Teams",
+            "source_district_id": 3,
+            "source_district": "Probe Beta",
+            "quantity": 2
+          }
+        ],
+        "remaining_shortage": 0,
+        "explanation": "Critical Flood requires one rescue team per 250 affected people, scaled by severity (5)."
+      },
+      {
+        "resource_type": "Ambulances",
+        "required_quantity": 3,
+        "local_available_quantity": 0,
+        "local_recommendations": [],
+        "backup_recommendations": [],
+        "remaining_shortage": 3,
+        "explanation": "Medical need count (15) maps to one ambulance per five needs, with a severity minimum (3)."
+      },
+      {
+        "resource_type": "Boats",
+        "required_quantity": 5,
+        "local_available_quantity": 0,
+        "local_recommendations": [],
+        "backup_recommendations": [
+          {
+            "resource_id": 4,
+            "resource_name": "Alpha Boats",
+            "source_district_id": 2,
+            "source_district": "Probe Alpha",
+            "quantity": 1
+          }
+        ],
+        "remaining_shortage": 4,
+        "explanation": "Flood incidents require one boat per 250 affected people, scaled by severity."
+      },
+      {
+        "resource_type": "Medical Units",
+        "required_quantity": 2,
+        "local_available_quantity": 0,
+        "local_recommendations": [],
+        "backup_recommendations": [],
+        "remaining_shortage": 2,
+        "explanation": "Medical needs (15) and vulnerable people (25) map to medical units using the transparent 20-person planning unit."
+      }
+    ],
+    "recommendation_only": true
+  },
+  "confirmed": [
+    {
+      "id": 1,
+      "incident_id": 1,
+      "resource_id": 2,
+      "resource_type": "Rescue Teams",
+      "source_district_id": 2,
+      "source_district": "Probe Alpha",
+      "destination_district_id": 1,
+      "destination_district": "Probe Local",
+      "quantity": 1,
+      "allocation_status": "Allocated"
+    }
+  ],
+  "released": {
+    "id": 1,
+    "incident_id": 1,
+    "resource_id": 2,
+    "resource_type": "Rescue Teams",
+    "source_district_id": 2,
+    "source_district": "Probe Alpha",
+    "destination_district_id": 1,
+    "destination_district": "Probe Local",
+    "quantity": 1,
+    "allocation_status": "Released"
+  }
+}
