@@ -11,6 +11,8 @@ export interface Incident {
   status: string;
   medical: number;
   vulnerable: number;
+  assessmentStatus?: "Complete" | "Needs information";
+  assessmentLimitations?: string[];
   details?: string;
 }
 

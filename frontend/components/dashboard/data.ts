@@ -14,7 +14,7 @@ export const initialRegionalResources: RegionalResource[] = [
   { district: "Colombo", teams: 5, ambulances: 3, boats: 2, medical: 2 }, { district: "Gampaha", teams: 3, ambulances: 2, boats: 4, medical: 1 }, { district: "Kalutara", teams: 4, ambulances: 2, boats: 3, medical: 2 }, { district: "Kegalle", teams: 3, ambulances: 1, boats: 1, medical: 1 }, { district: "Ratnapura", teams: 2, ambulances: 1, boats: 1, medical: 1 },
 ];
 export const agents: Agent[] = [
-  { name: "Disaster Monitoring Agent", role: "Report understanding & data extraction", icon: "⌕", method: "Gemini API (planned)", task: "Extracts disaster type, location, affected population and urgent needs." },
-  { name: "Risk Assessment Agent", role: "Risk scoring & prioritization", icon: "◈", method: "Python rule-based engine", task: "Scores incidents using severity, affected people, medical needs and vulnerability." },
-  { name: "Resource Allocation Agent", role: "Planning & resource distribution", icon: "♧", method: "Python allocation algorithm", task: "Assigns available teams and equipment to the highest-priority incidents." },
+  { name: "Disaster Monitoring Agent", role: "Report understanding & data extraction", icon: "⌕", method: "Gemini API + controlled fallback", task: "Extracts disaster type, location, affected population and urgent needs." },
+  { name: "Risk Assessment Agent", role: "Risk scoring & prioritization", icon: "◈", method: "Gemini AI + validated fallback", task: "Scores incidents using severity, affected people, medical needs and vulnerability." },
+  { name: "Resource Allocation Agent", role: "Planning & resource distribution", icon: "♧", method: "Deterministic allocation engine", task: "Assigns available teams and equipment to the highest-priority incidents." },
 ];
