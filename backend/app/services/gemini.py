@@ -4,6 +4,7 @@ from typing import Any
 
 import httpx
 
+from app.core.config import get_settings
 from app.schemas.monitoring import DisasterExtraction
 
 
@@ -13,9 +14,10 @@ class GeminiUnavailable(RuntimeError):
 
 class GeminiService:
     def __init__(self, api_key: str | None = None, timeout: float = 12.0) -> None:
-        self.api_key = api_key or os.getenv("GEMINI_API_KEY")
+        settings = get_settings()
+        self.api_key = api_key or settings.gemini_api_key or os.getenv("GEMINI_API_KEY")
         self.timeout = timeout
-        self.model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+        self.model = os.getenv("GEMINI_MODEL", settings.gemini_model)
 
     def extract(self, report: str) -> DisasterExtraction:
         if not self.api_key:
