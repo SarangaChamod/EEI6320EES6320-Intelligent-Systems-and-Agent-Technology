@@ -1,0 +1,47 @@
+{
+  "before_sha256": "accc48fa615e2f1870d5d144933d06598bd7dde535172faad4a2f5b572f5bae6",
+  "after_sha256": "accc48fa615e2f1870d5d144933d06598bd7dde535172faad4a2f5b572f5bae6",
+  "checks": {
+    "monitoring_api_accepts_report": true,
+    "fallback_source_and_extraction": true,
+    "missing_monitoring_information_is_explicit": true,
+    "incident_creation_persists": true,
+    "duplicate_incident_submission_prevented": false,
+    "invalid_incident_input_rejected": true,
+    "risk_assessment_uses_same_incident": true,
+    "risk_explanations_match_factors": true,
+    "allocation_uses_risk_and_incident": true,
+    "local_before_regional_backup": true,
+    "shortages_are_calculated": true,
+    "recommendation_does_not_mutate_inventory": true,
+    "confirmation_updates_inventory": true,
+    "backup_source_destination_correct": true,
+    "over_allocation_rejected": true,
+    "release_restores_and_duplicate_release_rejected": true,
+    "resource_change_between_recommendation_and_confirmation_rejected": true,
+    "updated_incident_reassessed": true,
+    "contradictions_marked_needs_information": true,
+    "recommendation_only_incident_can_be_deleted": true,
+    "deleted_incident_not_assessable": true,
+    "canonical_database_unchanged": true
+  },
+  "all_checks_ok": false,
+  "duplicate_submission_status": 201,
+  "fallback_extraction": {
+    "disaster_type": "Flood",
+    "location": "Ragama",
+    "district": "Gampaha",
+    "affected_population": 600,
+    "severity_indicators": [
+      "severe",
+      "roads blocked"
+    ],
+    "medical_needs": 20,
+    "vulnerable_people": 30,
+    "observations": [
+      "A severe Flood in Ragama, Gampaha has affected 600 people; 20 people need medical care and 30 vulnerable elderly residents.",
+      "Roads blocked."
+    ],
+    "assumptions": []
+  }
+}
