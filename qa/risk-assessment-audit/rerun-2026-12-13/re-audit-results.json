@@ -1,0 +1,242 @@
+{
+  "before_sha256": "accc48fa615e2f1870d5d144933d06598bd7dde535172faad4a2f5b572f5bae6",
+  "after_sha256": "accc48fa615e2f1870d5d144933d06598bd7dde535172faad4a2f5b572f5bae6",
+  "checks": {
+    "RA001_complete_before_incomplete": true,
+    "RA001_provisional_score_preserved": true,
+    "RA001_incomplete_id_order": true,
+    "RA002_both_contradictions_flagged": true,
+    "RA002_missing_population_not_contradiction": true,
+    "RA002_equal_values_complete": true,
+    "valid_score_unchanged": true,
+    "explanations_match_factors": true,
+    "canonical_database_unchanged": true,
+    "api_initial_score": 18.18,
+    "api_updated_status": 200,
+    "api_updated_score": 59.09,
+    "api_recalculated": true,
+    "api_deleted_status": 204,
+    "api_deleted_absent": true
+  },
+  "all_checks_ok": true,
+  "contradiction_values_preserved": {
+    "affected_population": 10,
+    "vulnerable_people": 11,
+    "medical_needs": 12
+  },
+  "incomplete_ranking": [
+    {
+      "incident_id": 2,
+      "risk_score": 11.82,
+      "risk_level": "Low",
+      "assessment_status": "Complete",
+      "factors": [
+        {
+          "name": "Disaster type",
+          "value": "Other",
+          "points": 8.0,
+          "max_points": 20.0,
+          "explanation": "Other contributes 8/20 simulation points.",
+          "available": true
+        },
+        {
+          "name": "Affected population",
+          "value": 0,
+          "points": 0.0,
+          "max_points": 30.0,
+          "explanation": "Affected population contributes 0/30 simulation points.",
+          "available": true
+        },
+        {
+          "name": "Vulnerable people",
+          "value": 0,
+          "points": 0.0,
+          "max_points": 20.0,
+          "explanation": "Vulnerable people contributes 0/20 simulation points.",
+          "available": true
+        },
+        {
+          "name": "Medical needs",
+          "value": 0,
+          "points": 0.0,
+          "max_points": 20.0,
+          "explanation": "Medical needs contributes 0/20 simulation points.",
+          "available": true
+        },
+        {
+          "name": "Severity",
+          "value": "Low",
+          "points": 5.0,
+          "max_points": 20.0,
+          "explanation": "Low contributes 5/20 simulation points.",
+          "available": true
+        }
+      ],
+      "limitations": [],
+      "rank": 1,
+      "title": "Re-audit 2",
+      "location": "QA",
+      "disaster_type": "Other"
+    },
+    {
+      "incident_id": 1,
+      "risk_score": 100.0,
+      "risk_level": "Critical",
+      "assessment_status": "Needs information",
+      "factors": [
+        {
+          "name": "Disaster type",
+          "value": "Landslide",
+          "points": 20.0,
+          "max_points": 20.0,
+          "explanation": "Landslide contributes 20/20 simulation points.",
+          "available": true
+        },
+        {
+          "name": "Affected population",
+          "value": null,
+          "points": 0.0,
+          "max_points": 30.0,
+          "explanation": "Affected population is unavailable; no points were assigned.",
+          "available": false
+        },
+        {
+          "name": "Vulnerable people",
+          "value": null,
+          "points": 0.0,
+          "max_points": 20.0,
+          "explanation": "Vulnerable people is unavailable; no points were assigned.",
+          "available": false
+        },
+        {
+          "name": "Medical needs",
+          "value": null,
+          "points": 0.0,
+          "max_points": 20.0,
+          "explanation": "Medical needs is unavailable; no points were assigned.",
+          "available": false
+        },
+        {
+          "name": "Severity",
+          "value": "Critical",
+          "points": 20.0,
+          "max_points": 20.0,
+          "explanation": "Critical contributes 20/20 simulation points.",
+          "available": true
+        }
+      ],
+      "limitations": [
+        "Score is normalized over available factors; review missing information before operational use.",
+        "Affected population is missing or invalid; its factor was excluded.",
+        "Vulnerable people is missing or invalid; its factor was excluded.",
+        "Medical needs is missing or invalid; its factor was excluded."
+      ],
+      "rank": 2,
+      "title": "Re-audit 1",
+      "location": "QA",
+      "disaster_type": "Landslide"
+    }
+  ],
+  "contradiction_assessment": {
+    "incident_id": 7,
+    "risk_score": 40.91,
+    "risk_level": "Medium",
+    "assessment_status": "Needs information",
+    "factors": [
+      {
+        "name": "Disaster type",
+        "value": "Flood",
+        "points": 15.0,
+        "max_points": 20.0,
+        "explanation": "Flood contributes 15/20 simulation points.",
+        "available": true
+      },
+      {
+        "name": "Affected population",
+        "value": 10,
+        "points": 0.0,
+        "max_points": 30.0,
+        "explanation": "Affected population contributes 0/30 simulation points.",
+        "available": true
+      },
+      {
+        "name": "Vulnerable people",
+        "value": 11,
+        "points": 10.0,
+        "max_points": 20.0,
+        "explanation": "Vulnerable people contributes 10/20 simulation points.",
+        "available": true
+      },
+      {
+        "name": "Medical needs",
+        "value": 12,
+        "points": 10.0,
+        "max_points": 20.0,
+        "explanation": "Medical needs contributes 10/20 simulation points.",
+        "available": true
+      },
+      {
+        "name": "Severity",
+        "value": "Medium",
+        "points": 10.0,
+        "max_points": 20.0,
+        "explanation": "Medium contributes 10/20 simulation points.",
+        "available": true
+      }
+    ],
+    "limitations": [
+      "Score is normalized over available factors; review missing information before operational use.",
+      "Vulnerable people (11) cannot exceed affected population (10).",
+      "Medical needs (12) cannot exceed affected population (10)."
+    ]
+  },
+  "valid_assessment": {
+    "incident_id": 10,
+    "risk_score": 95.45,
+    "risk_level": "Critical",
+    "assessment_status": "Complete",
+    "factors": [
+      {
+        "name": "Disaster type",
+        "value": "Flood",
+        "points": 15.0,
+        "max_points": 20.0,
+        "explanation": "Flood contributes 15/20 simulation points.",
+        "available": true
+      },
+      {
+        "name": "Affected population",
+        "value": 1000,
+        "points": 30.0,
+        "max_points": 30.0,
+        "explanation": "Affected population contributes 30/30 simulation points.",
+        "available": true
+      },
+      {
+        "name": "Vulnerable people",
+        "value": 200,
+        "points": 20.0,
+        "max_points": 20.0,
+        "explanation": "Vulnerable people contributes 20/20 simulation points.",
+        "available": true
+      },
+      {
+        "name": "Medical needs",
+        "value": 50,
+        "points": 20.0,
+        "max_points": 20.0,
+        "explanation": "Medical needs contributes 20/20 simulation points.",
+        "available": true
+      },
+      {
+        "name": "Severity",
+        "value": "Critical",
+        "points": 20.0,
+        "max_points": 20.0,
+        "explanation": "Critical contributes 20/20 simulation points.",
+        "available": true
+      }
+    ],
+    "limitations": []
+  }
+}

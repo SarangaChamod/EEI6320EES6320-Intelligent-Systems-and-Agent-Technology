@@ -60,6 +60,15 @@ def assess_incident(incident: Any) -> RiskAssessmentResponse:
             limitations.append(f"{name} is missing or invalid; its factor was excluded.")
         factors.append(RiskFactorContribution(name=name, value=value, points=points, max_points=maximum, available=value is not None, explanation=f"{name} contributes {points:g}/{maximum:g} simulation points." if value is not None else f"{name} is unavailable; no points were assigned."))
 
+    known_values = {factor.name: factor.value for factor in factors}
+    population = known_values["Affected population"]
+    vulnerable = known_values["Vulnerable people"]
+    medical = known_values["Medical needs"]
+    if isinstance(population, int) and isinstance(vulnerable, int) and vulnerable > population:
+        limitations.append(f"Vulnerable people ({vulnerable}) cannot exceed affected population ({population}).")
+    if isinstance(population, int) and isinstance(medical, int) and medical > population:
+        limitations.append(f"Medical needs ({medical}) cannot exceed affected population ({population}).")
+
     severity = getattr(incident, "severity", None)
     severity_points = {"Critical": 20.0, "High": 15.0, "Medium": 10.0, "Low": 5.0}.get(severity)
     if severity_points is None:
@@ -78,5 +87,8 @@ def assess_incident(incident: Any) -> RiskAssessmentResponse:
 
 def prioritize_incidents(incidents: Iterable[Any]) -> list[PrioritizedRiskAssessment]:
     assessed = [(incident, assess_incident(incident)) for incident in incidents]
-    assessed.sort(key=lambda pair: (-pair[1].risk_score, pair[1].incident_id))
+    # Complete assessments are operationally comparable; provisional assessments
+    # remain visible but are always placed after them. Incomplete records are
+    # ordered by incident ID only so provisional scores never compare them.
+    assessed.sort(key=lambda pair: (pair[1].assessment_status != AssessmentStatus.complete, -pair[1].risk_score if pair[1].assessment_status == AssessmentStatus.complete else 0, pair[1].incident_id))
     return [PrioritizedRiskAssessment(**assessment.model_dump(), rank=index, title=str(getattr(incident, "title", "")), location=str(getattr(incident, "location", "")), disaster_type=str(getattr(incident, "disaster_type", ""))) for index, (incident, assessment) in enumerate(assessed, start=1)]
