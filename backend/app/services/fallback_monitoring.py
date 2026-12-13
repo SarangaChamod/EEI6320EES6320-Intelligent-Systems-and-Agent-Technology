@@ -3,14 +3,16 @@ import re
 from app.schemas.monitoring import DisasterExtraction
 
 
-_NUMBER = r"(?P<number>\d{1,18}(?:,\d{3})*)"
+_NUMBER = r"(?P<number>\d{1,18}(?:,\d{3})*|zero|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)"
+_NUMBER_WORDS = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
 
 
 def _number(pattern: str, text: str) -> int | None:
     match = re.search(pattern, text, re.IGNORECASE)
     if not match:
         return None
-    return int(match.group("number").replace(",", ""))
+    value = match.group("number").lower()
+    return _NUMBER_WORDS.get(value, int(value.replace(",", "")) if value[0].isdigit() else None)
 
 
 def extract_with_fallback(report: str) -> DisasterExtraction:

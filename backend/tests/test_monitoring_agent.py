@@ -23,6 +23,11 @@ def test_fallback_handles_incomplete_report():
     assert result.assumptions
 
 
+def test_fallback_parses_common_number_words():
+    result = extract_with_fallback("Three people require medical assistance.")
+    assert result.medical_needs == 3
+
+
 def test_gemini_requires_configuration():
     try:
         GeminiService(api_key=None).extract("flood")
