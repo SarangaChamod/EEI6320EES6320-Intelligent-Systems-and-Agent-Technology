@@ -1,0 +1,211 @@
+{
+  "database": "D:\\Degree\\4year 2sem\\EEI6320EES6320 Intelligent Systems and Agent Technology\\qa\\live-gemini-e2e\\isolated-e2e.sqlite",
+  "gemini_model": "gemini-flash-latest",
+  "key_configured": true,
+  "monitoring_status": 200,
+  "monitoring": {
+    "original_report": "Severe flooding in Ragama, Gampaha affected 600 people. Thirty vulnerable elderly residents need evacuation and twenty people need medical assistance. Roads are blocked and urgent rescue support is required.",
+    "extraction": {
+      "disaster_type": "Flood",
+      "location": "Ragama",
+      "district": "Gampaha",
+      "affected_population": 600,
+      "severity_indicators": [
+        "severe",
+        "evacuation"
+      ],
+      "medical_needs": 20,
+      "vulnerable_people": 30,
+      "observations": [
+        "Severe flooding in Ragama, Gampaha affected 600 people.",
+        "Thirty vulnerable elderly residents need evacuation and twenty people need medical assistance.",
+        "Roads are blocked and urgent rescue support is required."
+      ],
+      "assumptions": []
+    },
+    "source": "fallback",
+    "message": "Gemini was unavailable; controlled fallback extraction was used. Review all fields before saving."
+  },
+  "incident_create_status": 201,
+  "risk_status": 200,
+  "risk": {
+    "incident_id": 1,
+    "risk_score": 71.82,
+    "priority_score": 71.82,
+    "risk_level": "High",
+    "assessment_status": "Complete",
+    "factors": [
+      {
+        "name": "Disaster type",
+        "value": "Flood",
+        "points": 15.0,
+        "max_points": 20.0,
+        "explanation": "Flood contributes 15/20 simulation points.",
+        "available": true
+      },
+      {
+        "name": "Affected population",
+        "value": 600,
+        "points": 24.0,
+        "max_points": 30.0,
+        "explanation": "Affected population contributes 24/30 simulation points.",
+        "available": true
+      },
+      {
+        "name": "Vulnerable people",
+        "value": 30,
+        "points": 10.0,
+        "max_points": 20.0,
+        "explanation": "Vulnerable people contributes 10/20 simulation points.",
+        "available": true
+      },
+      {
+        "name": "Medical needs",
+        "value": 20,
+        "points": 15.0,
+        "max_points": 20.0,
+        "explanation": "Medical needs contributes 15/20 simulation points.",
+        "available": true
+      },
+      {
+        "name": "Severity",
+        "value": "High",
+        "points": 15.0,
+        "max_points": 20.0,
+        "explanation": "High contributes 15/20 simulation points.",
+        "available": true
+      }
+    ],
+    "limitations": [],
+    "priority_reason": "Priority is based on the validated simulation score and available incident factors.",
+    "impact_assessment": "Impact is estimated from affected population, vulnerability, medical needs, disaster type, and severity.",
+    "risk_factors": [
+      "Disaster type",
+      "Affected population",
+      "Vulnerable people",
+      "Medical needs",
+      "Severity"
+    ],
+    "missing_information": [],
+    "resource_recommendations": [],
+    "assessment_confidence": 0.7,
+    "assessment_source": "fallback"
+  },
+  "allocation_status": 200,
+  "allocation": {
+    "incident_id": 1,
+    "incident_title": "Flood incident at Ragama",
+    "destination_district_id": 1,
+    "destination_district": "Gampaha",
+    "risk_score": 71.82,
+    "risk_level": "High",
+    "assessment_status": "Complete",
+    "requirements": [
+      {
+        "resource_type": "Rescue Teams",
+        "required_quantity": 3,
+        "local_available_quantity": 20,
+        "local_recommendations": [
+          {
+            "resource_id": 1,
+            "resource_name": "Local rescue teams",
+            "district_id": 1,
+            "district_name": "Gampaha",
+            "available_quantity": 20,
+            "recommended_quantity": 3
+          }
+        ],
+        "backup_recommendations": [],
+        "remaining_shortage": 0,
+        "explanation": "High Flood requires one rescue team per 250 affected people, scaled by severity (3)."
+      },
+      {
+        "resource_type": "Ambulances",
+        "required_quantity": 4,
+        "local_available_quantity": 20,
+        "local_recommendations": [
+          {
+            "resource_id": 2,
+            "resource_name": "Local ambulances",
+            "district_id": 1,
+            "district_name": "Gampaha",
+            "available_quantity": 20,
+            "recommended_quantity": 4
+          }
+        ],
+        "backup_recommendations": [],
+        "remaining_shortage": 0,
+        "explanation": "Medical need count (20) maps to one ambulance per five needs, with a severity minimum (4)."
+      },
+      {
+        "resource_type": "Boats",
+        "required_quantity": 3,
+        "local_available_quantity": 10,
+        "local_recommendations": [
+          {
+            "resource_id": 3,
+            "resource_name": "Local boats",
+            "district_id": 1,
+            "district_name": "Gampaha",
+            "available_quantity": 10,
+            "recommended_quantity": 3
+          }
+        ],
+        "backup_recommendations": [],
+        "remaining_shortage": 0,
+        "explanation": "Flood incidents require one boat per 250 affected people, scaled by severity."
+      },
+      {
+        "resource_type": "Medical Units",
+        "required_quantity": 2,
+        "local_available_quantity": 10,
+        "local_recommendations": [
+          {
+            "resource_id": 4,
+            "resource_name": "Local medical units",
+            "district_id": 1,
+            "district_name": "Gampaha",
+            "available_quantity": 10,
+            "recommended_quantity": 2
+          }
+        ],
+        "backup_recommendations": [],
+        "remaining_shortage": 0,
+        "explanation": "Medical needs (20) and vulnerable people (30) map to medical units using the transparent 20-person planning unit."
+      }
+    ],
+    "recommendation_only": true
+  },
+  "confirmation_status": 201,
+  "confirmation": [
+    {
+      "id": 1,
+      "incident_id": 1,
+      "resource_id": 1,
+      "resource_type": "Rescue Teams",
+      "source_district_id": 1,
+      "source_district": "Gampaha",
+      "destination_district_id": 1,
+      "destination_district": "Gampaha",
+      "quantity": 3,
+      "allocation_status": "Allocated"
+    }
+  ],
+  "release_status": 200,
+  "release": {
+    "id": 1,
+    "incident_id": 1,
+    "resource_id": 1,
+    "resource_type": "Rescue Teams",
+    "source_district_id": 1,
+    "source_district": "Gampaha",
+    "destination_district_id": 1,
+    "destination_district": "Gampaha",
+    "quantity": 3,
+    "allocation_status": "Released"
+  },
+  "incident_hash_before": "db8c6b214dfc8c41d846e155857b565c4ebec8325ea8341456ed9a5ae3f2a66b",
+  "incident_hash_after_recommendation": "db8c6b214dfc8c41d846e155857b565c4ebec8325ea8341456ed9a5ae3f2a66b",
+  "recommendation_non_mutating": true,
+  "workflow_ok": true
+}
