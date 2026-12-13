@@ -13,6 +13,7 @@ type District = { id: number; name: string; province: string };
 type Incident = { id: number; title: string; disaster_type: string; district_id: number; location: string; description?: string | null; affected_population: number; severity: string; medical_needs: number; vulnerable_people: number; status: string; risk_score: number; priority_level: string; reported_at: string; created_at: string; updated_at: string };
 type FormState = Omit<Incident, "id" | "risk_score" | "priority_level" | "reported_at" | "created_at" | "updated_at">;
 type MonitoringResult = { original_report: string; source: "gemini" | "fallback"; message: string; extraction: { disaster_type: string | null; location: string | null; district: string | null; affected_population: number | null; severity_indicators: string[]; medical_needs: number | null; vulnerable_people: number | null; observations: string[]; assumptions: string[] } };
+type RiskAssessment = { incident_id: number; rank: number; title: string; location: string; disaster_type: string; risk_score: number; risk_level: string; assessment_status: string; factors: { name: string; value: string | number | null; points: number; max_points: number; explanation: string; available: boolean }[]; limitations: string[] };
 const types = ["Flood", "Landslide", "Storm", "Other"];
 const severities = ["Critical", "High", "Medium", "Low"];
 const statuses = ["Open", "Assessing", "Responding", "Resolved"];
@@ -63,15 +64,26 @@ export function IncidentManagement({ createRequested = false, onCreateHandled }:
   const [analysis, setAnalysis] = useState<MonitoringResult | null>(null);
   const [analysisError, setAnalysisError] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
+  const [assessments, setAssessments] = useState<RiskAssessment[]>([]);
+  const [riskLoading, setRiskLoading] = useState(false);
+  const [riskError, setRiskError] = useState("");
   const pending = useRef(false);
+  const loadRisk = useCallback(async () => {
+    setRiskLoading(true); setRiskError("");
+    try {
+      const values = await apiRequest<RiskAssessment[]>("/risk-assessment/incidents");
+      setAssessments(values.filter((value) => typeof value.risk_score === "number" && typeof value.risk_level === "string"));
+    } catch (caught) { setRiskError(caught instanceof Error ? caught.message : "Unable to calculate risk assessments"); }
+    finally { setRiskLoading(false); }
+  }, []);
   const load = useCallback(async () => {
     setLoading(true); setLoadError("");
     try {
       const [items, available] = await Promise.all([apiRequest<Incident[]>("/incidents"), apiRequest<District[]>("/districts")]);
-      setIncidents(items); setDistricts(available);
+      setIncidents(items); setDistricts(available); void loadRisk();
     } catch (caught) { setLoadError(caught instanceof Error ? caught.message : "Unable to load incidents"); }
     finally { setLoading(false); }
-  }, []);
+  }, [loadRisk]);
   useEffect(() => { void load(); }, [load]);
   const resetFeedback = () => { setFormError(""); setFieldErrors({}); setActionError(""); setNotice(""); };
   const openCreate = useCallback(() => {
@@ -120,6 +132,7 @@ export function IncidentManagement({ createRequested = false, onCreateHandled }:
       const payload = editing ? Object.fromEntries(Object.entries(values).filter(([key, value]) => value !== (editing[key as keyof FormState] ?? ""))) : values;
       const saved = await apiRequest<Incident>(editing ? `/incidents/${editing.id}` : "/incidents", { method: editing ? "PUT" : "POST", body: JSON.stringify(payload) });
       setIncidents((current) => editing ? current.map((item) => item.id === saved.id ? saved : item) : [saved, ...current]);
+      void loadRisk();
       setFormOpen(false); setNotice(editing ? "Incident updated successfully." : "Incident created successfully.");
     } catch (caught) {
       setFormError(caught instanceof Error ? caught.message : "Unable to save incident");
@@ -136,15 +149,17 @@ export function IncidentManagement({ createRequested = false, onCreateHandled }:
     finally { pending.current = false; setDeleting(null); }
   };
   const unavailable = loading || Boolean(loadError) || districts.length === 0;
+  const assessmentFor = (incident: Incident) => assessments.find((assessment) => assessment.incident_id === incident.id);
+  const displayIncidents = assessments.length ? incidents.slice().sort((left, right) => (assessmentFor(right)?.risk_score ?? right.risk_score) - (assessmentFor(left)?.risk_score ?? left.risk_score) || left.id - right.id) : incidents;
   return <>
-    <Card><CardHeader><div><h2 className="text-[13px] font-bold">Incident Register</h2><p className="mt-0.5 text-[10px] text-muted">Persistent disaster reports and their assessed priority</p></div><Button onClick={openCreate} disabled={unavailable || deleting !== null}>+ Add incident</Button></CardHeader>
+    <Card><CardHeader><div><h2 className="text-[13px] font-bold">Incident Register</h2><p className="mt-0.5 text-[10px] text-muted">Persistent disaster reports and their assessed priority</p></div><div className="flex gap-2"><Button variant="quiet" onClick={() => void loadRisk()} disabled={riskLoading}>{riskLoading ? "Assessing..." : "Recalculate risk"}</Button><Button onClick={openCreate} disabled={unavailable || deleting !== null}>+ Add incident</Button></div></CardHeader>
       {notice && <p role="status" className="mx-4 mt-3 rounded-lg bg-[#eaf8f1] p-3 text-xs text-[#16734f]">{notice}</p>}
-      {(loadError || actionError) && <div className="mx-4 mt-3"><p role="alert" className={alertStyle}>{loadError || actionError}</p>{loadError && <Button variant="quiet" className="mt-2" onClick={() => void load()}>Retry</Button>}</div>}
+      {(loadError || actionError || riskError) && <div className="mx-4 mt-3"><p role="alert" className={alertStyle}>{loadError || actionError || riskError}</p>{loadError && <Button variant="quiet" className="mt-2" onClick={() => void load()}>Retry</Button>}</div>}
       {loading ? <p className="p-8 text-center text-xs text-muted">Loading incidents...</p> : loadError ? null : <>
         {districts.length === 0 && <p role="status" className="p-4 text-xs text-muted">No districts configured. Configure districts before adding incidents.</p>}
-        {incidents.length === 0 ? <p className="p-8 text-center text-xs text-muted">No incidents reported yet.</p> : <Table><thead><tr><Th>Incident ID</Th><Th>Disaster type</Th><Th>Location</Th><Th>District</Th><Th>Severity</Th><Th>Affected</Th><Th>Status</Th><Th>Reported</Th><Th>Actions</Th></tr></thead><tbody>{incidents.map((incident) => <tr key={incident.id}>
-          <Td><strong className="text-[#243247]">#{incident.id}</strong></Td><Td>{incident.disaster_type}</Td><Td className="[overflow-wrap:anywhere]">{incident.location}</Td><Td>{districts.find((district) => district.id === incident.district_id)?.name ?? incident.district_id}</Td><Td><Badge priority={severityTone(incident.severity)}>{incident.severity}</Badge></Td><Td>{incident.affected_population.toLocaleString()}</Td><Td>{incident.status}</Td><Td>{new Date(incident.reported_at).toLocaleDateString()}</Td><Td><div className="flex gap-1"><Button variant="quiet" onClick={() => setDetails(incident)}>View</Button><Button variant="quiet" disabled={unavailable || deleting !== null} onClick={() => openEdit(incident)}>Edit</Button><Button variant="quiet" disabled={deleting !== null} onClick={() => void remove(incident)}>{deleting === incident.id ? "Deleting..." : "Delete"}</Button></div></Td>
-        </tr>)}</tbody></Table>}
+        {displayIncidents.length === 0 ? <p className="p-8 text-center text-xs text-muted">No incidents reported yet.</p> : <Table><thead><tr><Th>Incident ID</Th><Th>Disaster type</Th><Th>Location</Th><Th>District</Th><Th>Severity</Th><Th>Risk assessment</Th><Th>Affected</Th><Th>Status</Th><Th>Reported</Th><Th>Actions</Th></tr></thead><tbody>{displayIncidents.map((incident) => { const assessment = assessmentFor(incident); return <tr key={incident.id}>
+          <Td><strong className="text-[#243247]">#{incident.id}</strong></Td><Td>{incident.disaster_type}</Td><Td className="[overflow-wrap:anywhere]">{incident.location}</Td><Td>{districts.find((district) => district.id === incident.district_id)?.name ?? incident.district_id}</Td><Td><Badge priority={severityTone(incident.severity)}>{incident.severity}</Badge></Td><Td><Badge priority={severityTone(assessment?.risk_level ?? incident.priority_level)}>{assessment ? `${assessment.risk_level} · ${assessment.risk_score}` : `${incident.priority_level} · ${incident.risk_score}`}</Badge></Td><Td>{incident.affected_population.toLocaleString()}</Td><Td>{incident.status}</Td><Td>{new Date(incident.reported_at).toLocaleDateString()}</Td><Td><div className="flex gap-1"><Button variant="quiet" onClick={() => setDetails(incident)}>View</Button><Button variant="quiet" disabled={unavailable || deleting !== null} onClick={() => openEdit(incident)}>Edit</Button><Button variant="quiet" disabled={deleting !== null} onClick={() => void remove(incident)}>{deleting === incident.id ? "Deleting..." : "Delete"}</Button></div></Td>
+        </tr>; })}</tbody></Table>}
       </>}
     </Card>
     <Dialog open={formOpen} onClose={closeForm} title={editing ? "Update incident" : "Add new incident"}>
@@ -153,7 +168,7 @@ export function IncidentManagement({ createRequested = false, onCreateHandled }:
     </Dialog>
     <Dialog open={Boolean(details)} onClose={() => setDetails(null)} title={details ? `Incident #${details.id}` : "Incident details"}>{details && <>
       <div className="mb-4 flex items-start justify-between"><div className="min-w-0"><div className="text-[10px] font-extrabold uppercase tracking-[1.7px] text-teal">Incident #{details.id}</div><h2 className="mt-1 text-xl font-bold [overflow-wrap:anywhere]">{details.title}</h2></div><DialogClose onClick={() => setDetails(null)} /></div>
-      <div className="grid min-w-0 gap-3 text-xs [overflow-wrap:anywhere] md:grid-cols-2"><p><strong>Disaster type:</strong> {details.disaster_type}</p><p><strong>District:</strong> {districts.find((district) => district.id === details.district_id)?.name ?? details.district_id}</p><p><strong>Location:</strong> {details.location}</p><p><strong>Severity:</strong> {details.severity}</p><p><strong>Affected population:</strong> {details.affected_population.toLocaleString()}</p><p><strong>Medical needs:</strong> {details.medical_needs}</p><p><strong>Vulnerable people:</strong> {details.vulnerable_people}</p><p><strong>Status:</strong> {details.status}</p><p className="min-w-0 md:col-span-2"><strong>Description:</strong> {details.description || "No description provided."}</p><p><strong>Risk score:</strong> {details.risk_score}/100</p><p><strong>Reported:</strong> {new Date(details.reported_at).toLocaleString()}</p></div>
+      <div className="grid min-w-0 gap-3 text-xs [overflow-wrap:anywhere] md:grid-cols-2"><p><strong>Disaster type:</strong> {details.disaster_type}</p><p><strong>District:</strong> {districts.find((district) => district.id === details.district_id)?.name ?? details.district_id}</p><p><strong>Location:</strong> {details.location}</p><p><strong>Severity:</strong> {details.severity}</p><p><strong>Affected population:</strong> {details.affected_population.toLocaleString()}</p><p><strong>Medical needs:</strong> {details.medical_needs}</p><p><strong>Vulnerable people:</strong> {details.vulnerable_people}</p><p><strong>Status:</strong> {details.status}</p><p className="min-w-0 md:col-span-2"><strong>Description:</strong> {details.description || "No description provided."}</p><p><strong>Risk score:</strong> {assessmentFor(details)?.risk_score ?? details.risk_score}/100</p><p><strong>Risk level:</strong> {assessmentFor(details)?.risk_level ?? details.priority_level}</p><p className="md:col-span-2"><strong>Assessment:</strong> {assessmentFor(details)?.factors.map((factor) => factor.explanation).join(" ") ?? "Stored incident assessment."}</p>{(assessmentFor(details)?.limitations.length ?? 0) > 0 && <p className="md:col-span-2 text-[#a15c00]"><strong>Limitations:</strong> {assessmentFor(details)?.limitations.join(" ")}</p>}<p><strong>Reported:</strong> {new Date(details.reported_at).toLocaleString()}</p></div>
     </>}</Dialog>
   </>;
 }

@@ -49,4 +49,18 @@ describe("incident management", () => {
     const saveCall = fetchMock.mock.calls.find(([url, options]) => url.endsWith("/incidents") && options?.method === "POST");
     expect(JSON.parse(String(saveCall?.[1]?.body))).toMatchObject({ location: "Kelaniya", affected_population: 250, medical_needs: 5, vulnerable_people: 20 });
   });
+
+  it("shows ranked risk assessments and explanations", async () => {
+    const second = { ...incident, id: 8, title: "Critical landslide", disaster_type: "Landslide", location: "Kegalle", district_id: 1, severity: "Critical", affected_population: 1000 };
+    vi.stubGlobal("fetch", vi.fn((url: string) => {
+      if (url.endsWith("/districts")) return Promise.resolve({ ok: true, status: 200, json: async () => [district] });
+      if (url.endsWith("/risk-assessment/incidents")) return Promise.resolve({ ok: true, status: 200, json: async () => [{ incident_id: 8, rank: 1, title: second.title, location: second.location, disaster_type: "Landslide", risk_score: 92, risk_level: "Critical", assessment_status: "Complete", factors: [{ name: "Severity", value: "Critical", points: 20, max_points: 20, explanation: "Critical contributes 20/20 simulation points.", available: true }], limitations: [] }, { incident_id: 7, rank: 2, title: incident.title, location: incident.location, disaster_type: "Flood", risk_score: 45, risk_level: "Medium", assessment_status: "Complete", factors: [], limitations: [] }] });
+      return Promise.resolve({ ok: true, status: 200, json: async () => [incident, second] });
+    }));
+    render(<IncidentManagement />);
+    expect(await screen.findByText("Critical · 92")).toBeInTheDocument();
+    expect(screen.getByText("Kegalle")).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: "View" })[0]);
+    expect(await screen.findByText(/Critical contributes 20\/20/)).toBeInTheDocument();
+  });
 });
