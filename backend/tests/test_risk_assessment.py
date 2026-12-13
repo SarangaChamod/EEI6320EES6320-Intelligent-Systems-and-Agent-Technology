@@ -1,7 +1,11 @@
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 from app.schemas.risk_assessment import AssessmentStatus, RiskLevel
 from app.services.risk_assessment import assess_incident, prioritize_incidents
+from app.services.gemini_risk import GeminiRiskUnavailable
+from app.services.gemini_risk import GeminiRiskAssessmentService
+from app.services.risk_assessment import assess_incident_ai
 
 
 def incident(identifier=1, **changes):
@@ -87,3 +91,75 @@ def test_risk_api_returns_ranked_assessments(client):
     assert response.status_code == 200
     assert response.json() == []
     assert "/api/risk-assessment/incidents" in client.get("/openapi.json").json()["paths"]
+
+
+class FakeGemini:
+    def __init__(self, result=None, error=False):
+        self.result = result
+        self.error = error
+
+    def assess(self, _incident):
+        if self.error:
+            raise GeminiRiskUnavailable("provider unavailable")
+        return self.result
+
+
+def test_ai_assessment_preserves_context_and_marks_gemini_source():
+    fallback = assess_incident(incident())
+    ai = fallback.model_copy(update={"priority_score": 81, "risk_score": 81, "risk_level": RiskLevel.high, "priority_reason": "Medical urgency", "impact_assessment": "High human impact", "risk_factors": ["medical needs"], "assessment_confidence": 0.88, "assessment_source": "gemini"})
+    result = assess_incident_ai(incident(), FakeGemini(ai))
+    assert result.assessment_source.value == "gemini"
+    assert result.priority_score == 81
+    assert result.factors == fallback.factors
+
+
+def test_ai_failure_is_explicit_controlled_fallback():
+    result = assess_incident_ai(incident(), FakeGemini(error=True))
+    assert result.assessment_source.value == "fallback"
+    assert result.priority_score == result.risk_score
+
+
+def test_ai_cannot_override_contradictory_population_values():
+    contradictory = incident(affected_population=10, vulnerable_people=20, medical_needs=2)
+    fallback = assess_incident(contradictory)
+    ai = fallback.model_copy(update={"priority_score": 95, "risk_score": 95, "risk_level": RiskLevel.critical, "assessment_source": "gemini", "assessment_confidence": 0.99})
+    result = assess_incident_ai(contradictory, FakeGemini(ai))
+    assert result.assessment_status == AssessmentStatus.incomplete
+    assert result.risk_level == RiskLevel.needs_information
+    assert any("cannot exceed" in item for item in result.limitations)
+
+
+def test_gemini_response_is_parsed_and_validated():
+    service = GeminiRiskAssessmentService(api_key="secret")
+    fake = Mock()
+    fake.raise_for_status.return_value = None
+    fake.json.return_value = {"candidates": [{"content": {"parts": [{"text": '{"incident_id":1,"priority_score":72,"risk_level":"High","priority_reason":"Medical urgency","impact_assessment":"Significant impact","risk_factors":["medical needs"],"missing_information":[],"resource_recommendations":[{"category":"Ambulances","quantity":2,"urgency":"High","reason":"Medical support"}],"assessment_confidence":0.84}'}]}}]}
+    import app.services.gemini_risk as module
+    original = module.httpx.post
+    module.httpx.post = lambda *args, **kwargs: fake
+    try:
+        result = service.assess(incident())
+        assert result.risk_level == RiskLevel.high
+        assert result.priority_score == 72
+        assert result.resource_recommendations[0].category == "Ambulances"
+    finally:
+        module.httpx.post = original
+
+
+def test_invalid_gemini_response_uses_unavailable_error():
+    service = GeminiRiskAssessmentService(api_key="secret")
+    fake = Mock()
+    fake.raise_for_status.return_value = None
+    fake.json.return_value = {"candidates": [{"content": {"parts": [{"text": '{"unexpected":true}'}]}}]}
+    import app.services.gemini_risk as module
+    original = module.httpx.post
+    module.httpx.post = lambda *args, **kwargs: fake
+    try:
+        try:
+            service.assess(incident())
+        except GeminiRiskUnavailable:
+            pass
+        else:
+            raise AssertionError("Expected invalid Gemini response to be rejected")
+    finally:
+        module.httpx.post = original

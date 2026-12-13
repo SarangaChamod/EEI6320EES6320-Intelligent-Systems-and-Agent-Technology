@@ -4,12 +4,15 @@ from dataclasses import dataclass
 from typing import Any, Iterable
 
 from app.schemas.risk_assessment import (
+    AssessmentSource,
     AssessmentStatus,
     PrioritizedRiskAssessment,
     RiskAssessmentResponse,
     RiskFactorContribution,
     RiskLevel,
+    ResourceRecommendation,
 )
+from app.services.gemini_risk import GeminiRiskAssessmentService, GeminiRiskUnavailable
 
 
 @dataclass(frozen=True)
@@ -82,11 +85,52 @@ def assess_incident(incident: Any) -> RiskAssessmentResponse:
     level = RiskLevel.critical if score >= 80 else RiskLevel.high if score >= 60 else RiskLevel.medium if score >= 35 else RiskLevel.low
     if limitations:
         limitations.insert(0, "Score is normalized over available factors; review missing information before operational use.")
-    return RiskAssessmentResponse(incident_id=int(getattr(incident, "id")), risk_score=score, risk_level=level, assessment_status=AssessmentStatus.incomplete if limitations else AssessmentStatus.complete, factors=factors, limitations=limitations)
+    status = AssessmentStatus.incomplete if limitations else AssessmentStatus.complete
+    return RiskAssessmentResponse(
+        incident_id=int(getattr(incident, "id")), risk_score=score, priority_score=score,
+        risk_level=level, assessment_status=status, factors=factors, limitations=limitations,
+        priority_reason="Priority is based on the validated simulation score and available incident factors.",
+        impact_assessment="Impact is estimated from affected population, vulnerability, medical needs, disaster type, and severity.",
+        risk_factors=[factor.name for factor in factors if factor.available],
+        missing_information=list(limitations),
+        resource_recommendations=[], assessment_confidence=0.45 if limitations else 0.7,
+        assessment_source=AssessmentSource.fallback,
+    )
 
 
-def prioritize_incidents(incidents: Iterable[Any]) -> list[PrioritizedRiskAssessment]:
-    assessed = [(incident, assess_incident(incident)) for incident in incidents]
+def _fallback_ai_response(incident: Any) -> RiskAssessmentResponse:
+    """Return the existing deterministic assessment with an explicit fallback label."""
+    return assess_incident(incident)
+
+
+def assess_incident_ai(incident: Any, service: GeminiRiskAssessmentService | None = None) -> RiskAssessmentResponse:
+    """Assess with Gemini when available, enforcing local integrity constraints."""
+    fallback = _fallback_ai_response(incident)
+    active = service or GeminiRiskAssessmentService()
+    try:
+        generated = active.assess(incident)
+    except GeminiRiskUnavailable:
+        return fallback
+
+    if generated.incident_id != fallback.incident_id:
+        return fallback
+    contradictions = [item for item in fallback.limitations if "cannot exceed affected population" in item]
+    missing = list(fallback.limitations)
+    incomplete = bool(missing) or generated.risk_level == RiskLevel.needs_information
+    limitations = list(dict.fromkeys(missing + generated.missing_information))
+    if incomplete and "Score is normalized over available factors; review missing information before operational use." not in limitations:
+        limitations.insert(0, "Review missing or contradictory information before operational use.")
+    level = RiskLevel.needs_information if incomplete else generated.risk_level
+    status = AssessmentStatus.incomplete if incomplete else AssessmentStatus.complete
+    return generated.model_copy(update={
+        "risk_level": level, "assessment_status": status, "limitations": limitations,
+        "missing_information": limitations, "factors": fallback.factors,
+        "risk_score": generated.priority_score, "assessment_source": AssessmentSource.gemini,
+    })
+
+
+def prioritize_incidents(incidents: Iterable[Any], assessor=assess_incident) -> list[PrioritizedRiskAssessment]:
+    assessed = [(incident, assessor(incident)) for incident in incidents]
     # Complete assessments are operationally comparable; provisional assessments
     # remain visible but are always placed after them. Incomplete records are
     # ordered by incident ID only so provisional scores never compare them.
