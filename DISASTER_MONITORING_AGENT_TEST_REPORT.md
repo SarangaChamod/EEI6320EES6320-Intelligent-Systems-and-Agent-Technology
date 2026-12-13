@@ -37,6 +37,7 @@ The response contains `original_report`, `extraction`, `source`, and `message`. 
 - Production frontend build (`npm run build`): **passed**; Next.js generated the static `/` page.
 - Gemini valid-response and invalid-response behavior: **passed with mocked HTTP calls**; no paid API key or live request was used.
 - Fallback behavior with missing Gemini configuration: **passed**.
+- Live configuration check on 2026-12-13: the key loaded successfully and `gemini-3.8-flash` was selected, but Gemini returned HTTP 503 for temporary high demand; the agent correctly returned an explicit `fallback` result with extracted fields.
 - Existing Incident Management CRUD and database relationship tests: **passed**.
 
 ## Known limitations
