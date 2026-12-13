@@ -1,6 +1,6 @@
 # Extreme QA Audit: Risk Assessment Agent
 
-Date: 2026-12-13  
+Date: 2026-12-13
 Audit mode: independent, evidence-driven, no application source changes
 
 ## Verdict
@@ -48,7 +48,7 @@ Boundary, rounding, deterministic repeatability, score range, and all four level
 
 ### RA-001 — Incomplete incidents receive normal-looking risk levels and participate in ranking
 
-Severity: **High**  
+Severity: **High**
 Status: Open
 
 **Evidence:** With only the available factors, an incident missing population still receives `risk_score: 56.25`, `risk_level: "Medium"`; one missing severity receives `47.78 / Medium`; an incident with only a supported type and severity can receive a high or critical level after denominator reduction. The response does include `assessment_status: "Needs information"` and limitations, but the list endpoint and frontend table still present the numeric score and level as the primary ranking signal.
@@ -61,7 +61,7 @@ Status: Open
 
 ### RA-002 — Contradictory population relationships are accepted as complete
 
-Severity: **Medium**  
+Severity: **Medium**
 Status: Open
 
 **Evidence:** An incident with `affected_population = 1` and `vulnerable_people = 1000` returns `risk_score: 50.0`, `risk_level: "Medium"`, and `assessment_status: "Complete"` with no limitation. The same service accepts medical needs greater than affected population without a contradiction warning.
