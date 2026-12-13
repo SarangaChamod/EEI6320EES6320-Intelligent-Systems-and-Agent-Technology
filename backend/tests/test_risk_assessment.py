@@ -129,6 +129,12 @@ def test_ai_cannot_override_contradictory_population_values():
     assert any("cannot exceed" in item for item in result.limitations)
 
 
+def test_fallback_incomplete_assessment_uses_needs_information_level():
+    result = assess_incident_ai(incident(affected_population=10, vulnerable_people=20), FakeGemini(error=True))
+    assert result.assessment_status == AssessmentStatus.incomplete
+    assert result.risk_level == RiskLevel.needs_information
+
+
 def test_gemini_response_is_parsed_and_validated():
     service = GeminiRiskAssessmentService(api_key="secret")
     fake = Mock()

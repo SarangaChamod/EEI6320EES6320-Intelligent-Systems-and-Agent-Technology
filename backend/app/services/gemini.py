@@ -28,7 +28,7 @@ class GeminiService:
                   f"Report: {report}")
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
         try:
-            response = httpx.post(url, params={"key": self.api_key}, json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}}, timeout=self.timeout)
+            response = httpx.post(url, headers={"x-goog-api-key": self.api_key}, json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}}, timeout=self.timeout)
             response.raise_for_status()
             payload: Any = response.json()
             text = payload["candidates"][0]["content"]["parts"][0]["text"]

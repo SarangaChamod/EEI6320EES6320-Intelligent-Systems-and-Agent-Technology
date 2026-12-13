@@ -100,7 +100,10 @@ def assess_incident(incident: Any) -> RiskAssessmentResponse:
 
 def _fallback_ai_response(incident: Any) -> RiskAssessmentResponse:
     """Return the existing deterministic assessment with an explicit fallback label."""
-    return assess_incident(incident)
+    result = assess_incident(incident)
+    if result.assessment_status == AssessmentStatus.incomplete:
+        return result.model_copy(update={"risk_level": RiskLevel.needs_information})
+    return result
 
 
 def assess_incident_ai(incident: Any, service: GeminiRiskAssessmentService | None = None) -> RiskAssessmentResponse:
