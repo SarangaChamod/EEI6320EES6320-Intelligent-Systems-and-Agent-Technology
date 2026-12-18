@@ -117,10 +117,9 @@ def assess_incident_ai(incident: Any, service: GeminiRiskAssessmentService | Non
 
     if generated.incident_id != fallback.incident_id:
         return fallback
-    contradictions = [item for item in fallback.limitations if "cannot exceed affected population" in item]
     missing = list(fallback.limitations)
-    incomplete = bool(missing) or generated.risk_level == RiskLevel.needs_information
     limitations = list(dict.fromkeys(missing + generated.missing_information))
+    incomplete = bool(limitations) or generated.assessment_status == AssessmentStatus.incomplete or generated.risk_level == RiskLevel.needs_information
     if incomplete and "Score is normalized over available factors; review missing information before operational use." not in limitations:
         limitations.insert(0, "Review missing or contradictory information before operational use.")
     level = RiskLevel.needs_information if incomplete else generated.risk_level
@@ -139,3 +138,8 @@ def prioritize_incidents(incidents: Iterable[Any], assessor=assess_incident) -> 
     # ordered by incident ID only so provisional scores never compare them.
     assessed.sort(key=lambda pair: (pair[1].assessment_status != AssessmentStatus.complete, -pair[1].risk_score if pair[1].assessment_status == AssessmentStatus.complete else 0, pair[1].incident_id))
     return [PrioritizedRiskAssessment(**assessment.model_dump(), rank=index, title=str(getattr(incident, "title", "")), location=str(getattr(incident, "location", "")), disaster_type=str(getattr(incident, "disaster_type", ""))) for index, (incident, assessment) in enumerate(assessed, start=1)]
+
+
+def rank_assessed_incidents(incidents: Iterable[Any]) -> list[PrioritizedRiskAssessment]:
+    """Agent 2's ranking for both the incident register and allocation."""
+    return prioritize_incidents(incidents, assessor=assess_incident_ai)

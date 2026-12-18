@@ -5,8 +5,8 @@ from datetime import datetime, timezone
 from math import ceil
 
 from fastapi import HTTPException
-from sqlalchemy import update
-from sqlalchemy.orm import Session
+from sqlalchemy import select, text, update
+from sqlalchemy.orm import Session, joinedload
 
 from app.schemas.resource_allocation import (
     AllocationRecommendation,
@@ -15,7 +15,8 @@ from app.schemas.resource_allocation import (
     ResourceRequirement,
     ResourceType,
 )
-from app.services.risk_assessment import assess_incident
+from app.schemas.risk_assessment import AssessmentStatus, PrioritizedRiskAssessment
+from app.services.risk_assessment import rank_assessed_incidents
 from database.models import BackupResourceRequest, District, Incident, Resource, ResourceAllocation
 
 
@@ -37,58 +38,149 @@ def resource_requirements(incident: Incident) -> dict[ResourceType, tuple[int, s
     }
 
 
-def _allocate_options(resources: list[Resource], quantity: int) -> list[ResourceOption]:
-    remaining = quantity
-    options: list[ResourceOption] = []
-    for resource in sorted(resources, key=lambda item: item.id):
-        recommended = min(remaining, resource.available_quantity)
-        if recommended:
-            options.append(ResourceOption(resource_id=resource.id, resource_name=resource.name, district_id=resource.district_id, district_name=resource.district.name, available_quantity=resource.available_quantity, recommended_quantity=recommended))
-            remaining -= recommended
-    return options
+def _plan_requirements(
+    incident: Incident,
+    resources: dict[str, list[Resource]],
+    remaining_stock: dict[int, int],
+    assigned: dict[tuple[int, str], int],
+    earlier_requests: dict[str, list[str]],
+) -> list[ResourceRequirement]:
+    requirements = []
+    for resource_type, (required, explanation) in resource_requirements(incident).items():
+        committed = assigned.get((incident.id, resource_type.value), 0)
+        unmet = max(0, required - committed)
+        candidates = resources[resource_type.value]
+        local_available = sum(remaining_stock[item.id] for item in candidates if item.district_id == incident.district_id)
+        local_options: list[ResourceOption] = []
+        backups: list[BackupRecommendation] = []
+        for resource in sorted(candidates, key=lambda item: (item.district_id != incident.district_id, item.district_id, item.id)):
+            if unmet == 0:
+                break
+            available = remaining_stock[resource.id]
+            quantity = min(unmet, available)
+            if not quantity:
+                continue
+            if resource.district_id == incident.district_id:
+                local_options.append(ResourceOption(
+                    resource_id=resource.id, resource_name=resource.name, district_id=resource.district_id,
+                    district_name=resource.district.name, available_quantity=available,
+                    recommended_quantity=quantity,
+                ))
+            else:
+                backups.append(BackupRecommendation(
+                    resource_id=resource.id, resource_name=resource.name, source_district_id=resource.district_id,
+                    source_district=resource.district.name, quantity=quantity,
+                ))
+            remaining_stock[resource.id] -= quantity
+            unmet -= quantity
+        requirements.append(ResourceRequirement(
+            resource_type=resource_type, required_quantity=required, local_available_quantity=local_available,
+            local_recommendations=local_options, backup_recommendations=backups, remaining_shortage=unmet,
+            explanation=explanation, already_allocated_quantity=committed,
+            higher_priority_incidents=list(earlier_requests[resource_type.value]) if unmet else [],
+        ))
+    return requirements
 
 
-def recommend_allocation(session: Session, incident_id: int) -> AllocationRecommendation:
-    incident = session.get(Incident, incident_id)
-    if incident is None:
-        raise HTTPException(status_code=404, detail="Incident not found")
+def _plan_ranked_allocation(
+    session: Session,
+    incident: Incident,
+    incidents: dict[int, Incident],
+    ranking: list[PrioritizedRiskAssessment],
+) -> AllocationRecommendation:
     destination = session.get(District, incident.district_id)
     if destination is None:
         raise HTTPException(status_code=422, detail="Incident district does not exist")
-    resources = list(session.query(Resource).join(District).order_by(Resource.id).all())
-    by_type: dict[str, list[Resource]] = defaultdict(list)
-    for resource in resources:
-        by_type[resource.resource_type].append(resource)
+    assessment = next(item for item in ranking if item.incident_id == incident.id)
+    eligible = [
+        item for item in ranking
+        if item.assessment_status == AssessmentStatus.complete and incidents[item.incident_id].status != "Resolved"
+    ]
+    priority_rank = None
     requirements: list[ResourceRequirement] = []
-    for resource_type, (required, explanation) in resource_requirements(incident).items():
-        local = [item for item in by_type[resource_type.value] if item.district_id == incident.district_id]
-        local_available = sum(item.available_quantity for item in local)
-        local_options = _allocate_options(local, required)
-        remaining = max(0, required - sum(item.recommended_quantity for item in local_options))
-        backups: list[BackupRecommendation] = []
-        if remaining:
-            for resource in sorted(by_type[resource_type.value], key=lambda item: (item.district_id, item.id)):
-                if resource.district_id == incident.district_id or resource.available_quantity <= 0:
-                    continue
-                quantity = min(remaining, resource.available_quantity)
-                backups.append(BackupRecommendation(resource_id=resource.id, resource_name=resource.name, source_district_id=resource.district_id, source_district=resource.district.name, quantity=quantity))
-                remaining -= quantity
-                if remaining == 0:
-                    break
-        requirements.append(ResourceRequirement(resource_type=resource_type, required_quantity=required, local_available_quantity=local_available, local_recommendations=local_options, backup_recommendations=backups, remaining_shortage=remaining, explanation=explanation))
-    assessment = assess_incident(incident)
-    return AllocationRecommendation(incident_id=incident.id, incident_title=incident.title, destination_district_id=destination.id, destination_district=destination.name, risk_score=assessment.risk_score, risk_level=assessment.risk_level.value, assessment_status=assessment.assessment_status.value, requirements=requirements)
+    if incident.status == "Resolved":
+        reason = "Agent 3 skips resolved incidents."
+    elif assessment.assessment_status != AssessmentStatus.complete:
+        reason = "Agent 2 marked this incident as needing information. Review the assessment before allocating resources."
+    else:
+        resources: dict[str, list[Resource]] = defaultdict(list)
+        remaining_stock: dict[int, int] = {}
+        for item in session.query(Resource).options(joinedload(Resource.district)).all():
+            resources[item.resource_type].append(item)
+            remaining_stock[item.id] = item.available_quantity
+        assigned: dict[tuple[int, str], int] = defaultdict(int)
+        for row, resource_type in (
+            session.query(ResourceAllocation, Resource.resource_type)
+            .join(Resource, ResourceAllocation.resource_id == Resource.id)
+            .filter(ResourceAllocation.allocation_status.in_(("Allocated", "Dispatched")))
+        ):
+            assigned[row.incident_id, resource_type] += row.quantity
+        earlier_requests: dict[str, list[str]] = defaultdict(list)
+        for rank, ranked in enumerate(eligible, start=1):
+            candidate = incidents[ranked.incident_id]
+            requirements = _plan_requirements(candidate, resources, remaining_stock, assigned, earlier_requests)
+            if candidate.id == incident.id:
+                priority_rank = rank
+                break
+            for requirement in requirements:
+                quantity = sum(item.recommended_quantity for item in requirement.local_recommendations)
+                quantity += sum(item.quantity for item in requirement.backup_recommendations)
+                if quantity:
+                    earlier_requests[requirement.resource_type.value].append(f"#{rank} {candidate.title} ({quantity})")
+        reason = (
+            f"Agent 2 ranked this incident #{priority_rank} among {len(eligible)} eligible incidents. "
+            "Agent 3 plans for higher-priority incidents first, then uses the remaining stock for this incident."
+        )
+    return AllocationRecommendation(
+        incident_id=incident.id, incident_title=incident.title, destination_district_id=destination.id,
+        destination_district=destination.name, risk_score=assessment.risk_score, risk_level=assessment.risk_level.value,
+        assessment_status=assessment.assessment_status.value, assessment_source=assessment.assessment_source.value,
+        priority_rank=priority_rank, decision_reason=reason, requirements=requirements,
+    )
+
+
+def recommend_allocation(session: Session, incident_id: int) -> AllocationRecommendation:
+    incidents = {item.id: item for item in session.query(Incident).options(joinedload(Incident.district)).all()}
+    incident = incidents.get(incident_id)
+    if incident is None:
+        raise HTTPException(status_code=404, detail="Incident not found")
+    return _plan_ranked_allocation(session, incident, incidents, rank_assessed_incidents(incidents.values()))
 
 
 def confirm_allocations(session: Session, incident_id: int, lines: list[tuple[int, int]]) -> list[ResourceAllocation]:
-    if session.get(Incident, incident_id) is None:
+    # Assess outside the SQLite write lock: Gemini can involve a network request.
+    incident_rows = select(Incident.__table__).order_by(Incident.id)
+    assessed_rows = session.execute(incident_rows).all()
+    incidents = {item.id: item for item in session.query(Incident).options(joinedload(Incident.district)).all()}
+    incident = incidents.get(incident_id)
+    if incident is None:
         raise HTTPException(status_code=404, detail="Incident not found")
-    incident = session.get(Incident, incident_id)
+    ranking = rank_assessed_incidents(incidents.values())
+
+    # Serialize plan validation with inventory writes. Recheck inputs under the lock.
+    session.execute(text("BEGIN IMMEDIATE"))
+    if assessed_rows != session.execute(incident_rows).all():
+        raise HTTPException(status_code=409, detail="Incidents changed during assessment. Generate a new recommendation.")
+    plan = _plan_ranked_allocation(session, incident, incidents, ranking)
+    if plan.priority_rank is None:
+        raise HTTPException(status_code=409, detail=plan.decision_reason)
+    allowed = {
+        option.resource_id: option.recommended_quantity
+        for item in plan.requirements for option in item.local_recommendations
+    }
+    allowed.update({
+        option.resource_id: option.quantity
+        for item in plan.requirements for option in item.backup_recommendations
+    })
+    for resource_id, _ in lines:
+        if session.get(Resource, resource_id) is None:
+            raise HTTPException(status_code=404, detail=f"Resource {resource_id} not found")
+    if any(quantity > allowed.get(resource_id, 0) for resource_id, quantity in lines):
+        raise HTTPException(status_code=409, detail="Allocation no longer fits the priority plan. Generate a new recommendation.")
+
     committed: list[ResourceAllocation] = []
     for resource_id, quantity in lines:
         resource = session.get(Resource, resource_id)
-        if resource is None:
-            raise HTTPException(status_code=404, detail=f"Resource {resource_id} not found")
         result = session.execute(update(Resource).where(Resource.id == resource_id, Resource.available_quantity >= quantity).values(available_quantity=Resource.available_quantity - quantity, status="Deployed").execution_options(synchronize_session="fetch"))
         if result.rowcount != 1:
             raise HTTPException(status_code=409, detail=f"Resource {resource.name} has insufficient available quantity")

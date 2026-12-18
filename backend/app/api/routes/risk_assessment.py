@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.db.database import get_session
 from app.schemas.risk_assessment import PrioritizedRiskAssessment, RiskAssessmentResponse
-from app.services.risk_assessment import assess_incident_ai, prioritize_incidents
+from app.services.risk_assessment import assess_incident_ai, rank_assessed_incidents
 from database.models import Incident
 
 router = APIRouter()
@@ -20,7 +20,7 @@ DbSession = Annotated[Session, Depends(session_for)]
 
 @router.get("/incidents", response_model=list[PrioritizedRiskAssessment])
 def prioritized_incidents(session: DbSession) -> list[PrioritizedRiskAssessment]:
-    return prioritize_incidents(session.query(Incident).all(), assessor=assess_incident_ai)
+    return rank_assessed_incidents(session.query(Incident).all())
 
 
 @router.get("/incidents/{incident_id}", response_model=RiskAssessmentResponse)

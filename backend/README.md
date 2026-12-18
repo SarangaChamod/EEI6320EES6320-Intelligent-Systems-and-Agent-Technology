@@ -1,7 +1,8 @@
 # Backend Development Environment
 
 FastAPI backend for the Intelligent Disaster Response and Emergency Coordination System.
-Incident Management provides persistent CRUD and district lookup. Agent integrations remain planned.
+Incident Management provides persistent CRUD and district lookup. The application includes
+monitoring, risk assessment and resource allocation agents.
 
 ## Setup
 
@@ -54,6 +55,19 @@ Generated titles are bounded before saving. Existing legacy text remains readabl
 editing an unrelated field does not rewrite it. Duplicate POSTs create separate
 records; no idempotency contract is implied. Unexpected/protected body fields are
 ignored and calculated fields are server-controlled.
+
+## Priority-based resource planning
+
+In **Resources**, select an incident and generate a recommendation. Agent 3 uses
+Agent 2's assessment order for complete, active incidents. Higher-ranked incidents
+use the available units in the preview first, with local stock preferred for
+each incident. The plan shows the assessment source, operational rank,
+previously assigned units and any higher-priority cases planned ahead of a shortage.
+Resolved cases and assessments marked Needs information are ineligible.
+
+Previews leave inventory unchanged. Confirmation recalculates eligibility,
+priority and available stock and returns 409 if the requested lines no longer
+fit the plan. With Gemini disabled, Agent 2 uses its local assessment rules.
 
 ## Test and reports
 

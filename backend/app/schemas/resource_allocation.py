@@ -76,6 +76,8 @@ class ResourceRequirement(BaseModel):
     backup_recommendations: list[BackupRecommendation]
     remaining_shortage: int
     explanation: str
+    already_allocated_quantity: int = 0
+    higher_priority_incidents: list[str] = Field(default_factory=list)
 
 
 class AllocationRecommendation(BaseModel):
@@ -86,6 +88,9 @@ class AllocationRecommendation(BaseModel):
     risk_score: float
     risk_level: str
     assessment_status: str
+    assessment_source: str
+    priority_rank: int | None
+    decision_reason: str
     requirements: list[ResourceRequirement]
     recommendation_only: bool = True
 

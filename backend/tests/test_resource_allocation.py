@@ -8,12 +8,15 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.main import create_app
+from app.services.risk_assessment import assess_incident
 from database.config.database import create_sqlite_engine
 from database.models import District, Incident, Resource
 
 
 @pytest.fixture
-def allocation_client(tmp_path: Path):
+def allocation_client(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+    monkeypatch.setattr("app.services.gemini_risk.get_settings", lambda: Settings(_env_file=None))
     settings = Settings(database_path=tmp_path / "allocation.db")
     with TestClient(create_app(settings)) as test_client:
         engine = create_sqlite_engine(f"sqlite:///{settings.database_path.as_posix()}")
@@ -112,3 +115,102 @@ def test_concurrent_confirmations_cannot_over_allocate(allocation_client):
     with ThreadPoolExecutor(max_workers=2) as pool:
         statuses = list(pool.map(lambda _: confirm_once(), range(2)))
     assert sorted(statuses) == [201, 409]
+
+
+def test_one_boat_follows_agent_two_ranking_when_incidents_swap_priority(allocation_client):
+    client, first, district, _ = allocation_client
+    incident_fields = dict(affected_population=200, medical_needs=5, severity="Critical")
+    response = client.put(f"/api/incidents/{first}", json={**incident_fields, "title": "Location A", "vulnerable_people": 10})
+    assert response.status_code == 200, response.text
+    response = client.post("/api/incidents", json={
+        **incident_fields, "district_id": district, "disaster_type": "Flood", "location": "Location B",
+        "title": "Location B", "vulnerable_people": 0,
+    })
+    assert response.status_code == 201, response.text
+    second = response.json()["id"]
+    boat = next(row for row in client.get("/api/resources").json() if row["name"] == "Remote boats")
+    boat_id = boat["id"]
+    assert client.put(f"/api/resources/{boat_id}", json={"total_quantity": 1, "available_quantity": 1}).status_code == 200
+    inventory = client.get("/api/resources").json()
+
+    def plan(incident_id):
+        result = client.get(f"/api/resource-allocation/recommendations/{incident_id}")
+        assert result.status_code == 200, result.text
+        data = result.json()
+        return data, next(row for row in data["requirements"] if row["resource_type"] == "Boats")
+
+    def confirm(incident_id):
+        return client.post("/api/resource-allocation/confirm", json={
+            "incident_id": incident_id, "allocations": [{"resource_id": boat_id, "quantity": 1}],
+        })
+
+    for winner, loser, winner_title in [(first, second, "Location A"), (second, first, "Location B")]:
+        if winner == second:
+            assert client.put(f"/api/incidents/{first}", json={"vulnerable_people": 0}).status_code == 200
+            assert client.put(f"/api/incidents/{second}", json={"vulnerable_people": 10}).status_code == 200
+        ranks = client.get("/api/risk-assessment/incidents").json()
+        assert [row["incident_id"] for row in ranks] == [winner, loser]
+        winner_plan, winner_boats = plan(winner)
+        loser_plan, loser_boats = plan(loser)
+        assert (winner_plan["priority_rank"], loser_plan["priority_rank"]) == (1, 2)
+        assert (winner_plan["risk_score"], loser_plan["risk_score"]) == (64.55, 55.45)
+        assert winner_boats["required_quantity"] == loser_boats["required_quantity"] == 2
+        assert [(row["resource_id"], row["quantity"]) for row in winner_boats["backup_recommendations"]] == [(boat_id, 1)]
+        assert loser_boats["backup_recommendations"] == []
+        assert loser_boats["higher_priority_incidents"] == [f"#1 {winner_title} (1)"]
+        assert (winner_boats["remaining_shortage"], loser_boats["remaining_shortage"]) == (1, 2)
+        assert client.get("/api/resources").json() == inventory
+        assert confirm(loser).status_code == 409
+        assert client.get("/api/resources").json() == inventory
+
+    confirmed = confirm(second)
+    assert confirmed.status_code == 201, confirmed.text
+    boats = plan(second)[1]
+    assert boats["already_allocated_quantity"] == 1
+    assert boats["remaining_shortage"] == 1
+    assert client.post(f"/api/resource-allocation/{confirmed.json()[0]['id']}/release").status_code == 200
+    assert client.get("/api/resources").json() == inventory
+
+
+def test_allocation_uses_agent_two_provider_ranking_and_excludes_incomplete_cases(allocation_client, monkeypatch):
+    client, first, district, _ = allocation_client
+    response = client.post("/api/incidents", json={
+        "district_id": district, "disaster_type": "Flood", "location": "Small flood",
+        "affected_population": 20, "severity": "Low",
+    })
+    assert response.status_code == 201, response.text
+    second = response.json()["id"]
+    boat = next(row for row in client.get("/api/resources").json() if row["name"] == "Remote boats")
+    assert client.put(f"/api/resources/{boat['id']}", json={"total_quantity": 1, "available_quantity": 1}).status_code == 200
+
+    require_review = False
+
+    def provider_assess(_service, incident):
+        assessment = assess_incident(incident)
+        score = 99 if incident.id == second else 70
+        missing = ["Evacuation route unverified"] if require_review and incident.id == second else []
+        return type(assessment).model_validate({
+            **assessment.model_dump(), "priority_score": score, "risk_level": "Critical" if score == 99 else "High",
+            "missing_information": missing,
+        })
+
+    monkeypatch.setattr("app.services.gemini_risk.GeminiRiskAssessmentService.assess", provider_assess)
+    ranks = client.get("/api/risk-assessment/incidents").json()
+    assert [row["incident_id"] for row in ranks] == [second, first]
+    second_plan = client.get(f"/api/resource-allocation/recommendations/{second}").json()
+    assert second_plan["priority_rank"] == 1
+    boats = next(row for row in second_plan["requirements"] if row["resource_type"] == "Boats")
+    assert boats["backup_recommendations"][0]["quantity"] == 1
+
+    require_review = True
+    ranks = client.get("/api/risk-assessment/incidents").json()
+    assert [(row["incident_id"], row["risk_score"]) for row in ranks] == [(first, 70), (second, 99)]
+    first_plan = client.get(f"/api/resource-allocation/recommendations/{first}").json()
+    assert first_plan["assessment_source"] == "gemini"
+    assert first_plan["risk_score"] == 70
+    boats = next(row for row in first_plan["requirements"] if row["resource_type"] == "Boats")
+    assert boats["backup_recommendations"][0]["quantity"] == 1
+    second_plan = client.get(f"/api/resource-allocation/recommendations/{second}").json()
+    assert second_plan["assessment_status"] == "Needs information"
+    assert second_plan["priority_rank"] is None
+    assert second_plan["requirements"] == []
