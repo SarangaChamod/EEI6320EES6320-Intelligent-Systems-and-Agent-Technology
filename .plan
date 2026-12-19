@@ -8,6 +8,7 @@
 - **Last updated:** 2026-12-18 by Codex
 - **Status:** Priority-based allocation verified with the two-incident, one-boat scenario.
 - **Current focus:** Priority-based planning and browser verification are complete.
+- **Repository cleanup:** The eleven root QA reports and the standalone HTML reference prototype were removed from the current tree at the user's request. For historical links below, consult revision `8af5ba2`. The application runs from `frontend/` and `backend/`.
 
 ---
 
